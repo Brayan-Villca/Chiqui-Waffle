@@ -35,6 +35,18 @@ Splash
 
 Google y Facebook siguen simulados en esta etapa. La autenticación real debe ejecutarse con Supabase Auth; la PWA no debe manejar secretos OAuth.
 
+## Entorno creado
+
+- Proyecto Supabase: `chiqui-waffles`.
+- Región: `sa-east-1`.
+- Referencia: `nedzgtsdpfsrcrckrjtl`.
+- Plan: Free.
+- URL pública: `https://nedzgtsdpfsrcrckrjtl.supabase.co`.
+- Site URL configurada: `https://chiqui-waffles-pwa.vercel.app`.
+- Redirects de desarrollo: `localhost:4173` y `127.0.0.1:4173`.
+
+Las credenciales públicas de frontend están en `.env.local`, que está ignorado por Git. El secreto de base de datos está fuera del repositorio, en la configuración local protegida del equipo.
+
 ## Datos mínimos del perfil
 
 - `id`: UUID de Supabase Auth.
