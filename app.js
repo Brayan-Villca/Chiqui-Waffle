@@ -48,8 +48,11 @@ function renderSplash() {
   window.setTimeout(async () => {
     if (!supabase) return renderWelcome();
     const { data } = await supabase.auth.getSession();
-    if (data.session) await syncProfile(data.session.user);
-    renderWelcome(data.session ? 'session' : 'guest');
+    if (data.session) {
+      await syncProfile(data.session.user);
+      return renderGuestHome(true);
+    }
+    renderWelcome();
   }, 1200);
 }
 
