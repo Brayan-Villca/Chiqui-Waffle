@@ -116,6 +116,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid #0b57d0; outline-
 .auth-status { min-height: 1.3em; margin: 18px 0 0; color: var(--brown); font-size: .78rem; line-height: 1.35; text-align: center; }
 .trust-note { margin-top: auto; padding-top: 30px; color: var(--muted); font-size: .75rem; line-height: 1.45; text-align: center; }
 .login-icon { color: var(--brown); background: var(--yellow); }
+.facebook-icon { color: var(--white); background: #1877f2; font-family: Arial, sans-serif; }
 .guest-icon { color: var(--brown); background: var(--cream); border: 1px solid var(--line); }
 .guest-choice { background: rgba(255, 253, 248, .65); box-shadow: none; }
 .text-button { border: 0; padding: 8px; color: var(--brown); background: transparent; font-size: .8rem; font-weight: 800; text-decoration: underline; }

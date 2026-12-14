@@ -48,6 +48,7 @@ function renderSplash() {
   window.setTimeout(async () => {
     if (!supabase) return renderWelcome();
     const { data } = await supabase.auth.getSession();
+    if (data.session) await syncProfile(data.session.user);
     renderWelcome(data.session ? 'session' : 'guest');
   }, 1200);
 }
@@ -68,6 +69,7 @@ function renderAuthChoice() {
     <div class="choice-stack">
       <button class="choice primary" type="button" data-action="create-account"><span class="provider-icon" aria-hidden="true">+</span><span><span class="choice-title">Crear una cuenta</span><span class="choice-subtitle">Regístrate con tu correo electrónico</span></span><span class="choice-arrow" aria-hidden="true">›</span></button>
       <button class="choice" type="button" data-action="login">${icon('↪', 'login-icon')}<span><span class="choice-title">Iniciar sesión</span><span class="choice-subtitle">Usa tu correo y contraseña</span></span><span class="choice-arrow" aria-hidden="true">›</span></button>
+      <button class="choice" type="button" data-action="facebook-login">${icon('f', 'facebook-icon')}<span><span class="choice-title">Continuar con Facebook</span><span class="choice-subtitle">Accede con tu cuenta de Facebook</span></span><span class="choice-arrow" aria-hidden="true">›</span></button>
       <button class="choice guest-choice" type="button" data-action="guest">${icon('◌', 'guest-icon')}<span><span class="choice-title">Continuar como invitado</span><span class="choice-subtitle">Explora la app; necesitarás cuenta para comprar</span></span><span class="choice-arrow" aria-hidden="true">›</span></button>
     </div>
     <p class="auth-status" id="auth-status" role="status" aria-live="polite"></p>
@@ -168,10 +170,23 @@ async function handleResetPassword() {
   setStatus('#login-status', error ? error.message : 'Te enviamos un enlace para recuperar tu contraseña.');
 }
 
+async function handleFacebookLogin() {
+  if (!supabase) {
+    setStatus('#auth-status', 'Supabase aún no está configurado.');
+    return;
+  }
+  setStatus('#auth-status', 'Abriendo Facebook...');
+  const { error } = await supabase.auth.signInWithOAuth({
+    provider: 'facebook',
+    options: { redirectTo: window.location.origin },
+  });
+  if (error) setStatus('#auth-status', error.message);
+}
+
 app.addEventListener('click', async (event) => {
   const action = event.target.closest('[data-action]')?.dataset.action;
   if (!action) return;
-  if (action === 'start') renderAuthChoice(); if (action === 'back') renderWelcome(); if (action === 'back-auth') renderAuthChoice(); if (action === 'create-account') renderCreateAccount(); if (action === 'login') renderLogin(); if (action === 'guest') renderGuestHome(false); if (action === 'account') renderAuthChoice(); if (action === 'require-auth') setStatus('#catalog-status', 'Para comprar necesitas iniciar sesión o crear una cuenta.'); if (action === 'reset-password') await handleResetPassword();
+  if (action === 'start') renderAuthChoice(); if (action === 'back') renderWelcome(); if (action === 'back-auth') renderAuthChoice(); if (action === 'create-account') renderCreateAccount();  if (action === 'login') renderLogin(); if (action === 'facebook-login') await handleFacebookLogin(); if (action === 'guest') renderGuestHome(false); if (action === 'account') renderAuthChoice(); if (action === 'require-auth') setStatus('#catalog-status', 'Para comprar necesitas iniciar sesión o crear una cuenta.'); if (action === 'reset-password') await handleResetPassword();
 });
 
 app.addEventListener('submit', async (event) => {
