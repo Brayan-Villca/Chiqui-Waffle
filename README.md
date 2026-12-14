@@ -1,27 +1,50 @@
 # Chiqui Waffles PWA
 
-Primer prototipo mobile-first de Chiqui Waffles. Incluye las tres primeras vistas del flujo:
+Primer prototipo mobile-first de Chiqui Waffles. Incluye:
 
 1. Splash con logo y mensaje de carga.
 2. Bienvenida con botón `Comenzar`.
-3. Decisión inicial entre crear una cuenta e iniciar sesión con Google.
+3. Acceso por crear cuenta, iniciar sesión o continuar como invitado.
+4. Registro real con Supabase Auth por correo y contraseña.
+5. Verificación de correo y recuperación de contraseña.
+6. Perfil vinculado a `public.profiles` con nombre, correo y WhatsApp.
+7. Catálogo inicial de prueba: el invitado puede explorar, pero necesita sesión para comprar.
 
 ## Ejecutar localmente
 
-Desde esta carpeta:
+Instala dependencias y arranca Vite:
 
 ```bash
-python3 -m http.server 4173
+npm install
+npm run dev
 ```
 
-Abre `http://localhost:4173` en el navegador.
+Abre `http://localhost:5173` o el puerto que indique Vite. Para compilar producción:
 
-Para probar la instalación PWA y el service worker, usa `localhost` o despliega con HTTPS. La autenticación de Google está simulada por ahora; todavía no hay backend ni OAuth real.
+```bash
+npm run build
+npm run preview
+```
+
+La configuración local se lee desde `.env.local` y no debe subirse a Git. Las variables esperadas son `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY`.
+
+## Autenticación actual
+
+- Correo y contraseña: conexión real con Supabase.
+- Confirmación de correo: activa según la configuración del proyecto.
+- Recuperación de contraseña: enlace enviado por Supabase.
+- Continuar como invitado: permite explorar el catálogo de demostración.
+- Comprar: bloqueado hasta iniciar sesión.
+- Google y Meta: pendientes; no se presentan como autenticación real.
+
+La validación del navegador mejora la UX, pero el backend sigue siendo la autoridad. Las contraseñas las gestiona Supabase Auth y no se guardan en `public.profiles`.
 
 ## Estructura importante
 
-- `assets/logo-chiqui-waffles.png`: logo oficial usado en splash, bienvenida, decisión de acceso y formulario.
+- `assets/logo-chiqui-waffles.png`: logo oficial usado en las pantallas.
 - `icons/`: iconos de instalación de la PWA.
+- `app.js`: flujo de pantallas, autenticación y modo invitado.
+- `supabase/`: migraciones y documentación de backend.
 
 ## Paleta
 
@@ -32,4 +55,4 @@ Para probar la instalación PWA y el service worker, usa `localhost` o despliega
 
 ## Próximo slice
 
-Conectar el formulario con un backend y añadir autenticación real con Google/Facebook. La validación actual es solo de UX/UI: el backend deberá validar y proteger los datos antes de salir al mercado. Después continuaremos con el catálogo de waffles y el carrito.
+Añadir catálogo real desde Supabase, carrito, perfil editable y pedidos. Después configurar OAuth de Meta sin aceptar compras de invitados.

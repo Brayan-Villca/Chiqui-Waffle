@@ -29,11 +29,15 @@ Supabase
 Splash
 → Bienvenida
 → ¿Cómo quieres continuar?
-→ Crear una cuenta
-→ Formulario con nombre, correo, WhatsApp y contraseña
+├── Crear una cuenta
+│   └── Registro real por correo + perfil con WhatsApp
+├── Iniciar sesión
+│   └── Correo, contraseña y recuperación
+└── Continuar como invitado
+    └── Catálogo de prueba; comprar requiere sesión
 ```
 
-Google y Facebook siguen simulados en esta etapa. La autenticación real debe ejecutarse con Supabase Auth; la PWA no debe manejar secretos OAuth.
+Google y Meta quedan fuera de este slice hasta configurar sus aplicaciones OAuth. La autenticación real de correo se ejecuta con Supabase Auth; la PWA no maneja secretos.
 
 ## Entorno creado
 
