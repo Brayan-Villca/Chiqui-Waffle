@@ -12,6 +12,7 @@ const ascendingOrDescendingDigits = /(?:0123|1234|2345|3456|4567|5678|6789|9876|
 const boliviaPhonePattern = /^(?:\+?591)?[67]\d{7}$/;
 const icon = (letter, className = '') => `<span class="provider-icon ${className}" aria-hidden="true">${letter}</span>`;
 const frame = (content, className = '') => `<section class="phone screen ${className}">${content}</section>`;
+const escapeHtml = (value = '') => String(value).replace(/[&<>'"]/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[character]));
 
 function normalizePhone(value) {
   return value.replace(/[^\d+]/g, '').replace(/^\+591/, '').replace(/^591/, '');
@@ -111,14 +112,56 @@ function renderLogin() {
 
 function renderGuestHome(authenticated = false) {
   app.innerHTML = frame(`
-    <div class="guest-header"><img class="brand-image compact-logo" src="./assets/logo-chiqui-waffles.png" alt="Chiqui Waffle" /><span class="guest-badge">${authenticated ? 'Sesión iniciada' : 'Modo invitado'}</span></div>
+    <div class="guest-header"><button class="menu-button" type="button" data-action="open-menu" aria-label="Abrir menú" aria-expanded="false">☰</button><img class="brand-image compact-logo" src="./assets/logo-chiqui-waffles.png" alt="Chiqui Waffle" /><span class="guest-badge">${authenticated ? 'Sesión iniciada' : 'Modo invitado'}</span></div>
     <div class="catalog-heading"><p class="eyebrow">MENÚ DE HOY</p><h1>Elige tu momento dulce</h1><p>Explora nuestros waffles. Para comprar tendrás que iniciar sesión.</p></div>
     <div class="product-list">
       <article class="product-card"><div class="product-art waffle-art" aria-hidden="true">🧇</div><div><h2>Waffle clásico</h2><p>Con azúcar impalpable y miel.</p><strong>Bs. 18</strong></div><button type="button" class="small-button" data-action="require-auth">Comprar</button></article>
       <article class="product-card"><div class="product-art waffle-art" aria-hidden="true">🧇</div><div><h2>Waffle frutal</h2><p>Frutilla, banana y crema.</p><strong>Bs. 25</strong></div><button type="button" class="small-button" data-action="require-auth">Comprar</button></article>
     </div>
     <p class="form-status catalog-status" id="catalog-status" role="status" aria-live="polite"></p><button class="secondary-button" type="button" data-action="account">${authenticated ? 'Ver mi cuenta' : 'Iniciar sesión para comprar'}</button>
+    <div class="drawer-backdrop" data-action="close-menu" aria-hidden="true"></div>
+    <aside class="side-drawer" id="side-drawer" aria-label="Menú lateral" aria-hidden="true">
+      <div class="drawer-header"><div><p class="eyebrow">CHiqui WAFFLES</p><h2>Menú</h2></div><button class="drawer-close" type="button" data-action="close-menu" aria-label="Cerrar menú">×</button></div>
+      <nav class="drawer-nav"><button class="drawer-item active" type="button" data-action="profile">${icon('◉', 'drawer-icon')}<span><strong>Perfil</strong><small>Nombre, WhatsApp y correo</small></span><span aria-hidden="true">›</span></button></nav>
+      <p class="drawer-note">El correo se mantiene intacto porque identifica tu cuenta.</p>
+    </aside>
   `, 'catalog-screen');
+}
+
+async function renderProfile() {
+  if (!supabase) return renderAuthChoice();
+  const { data: sessionData } = await supabase.auth.getSession();
+  const user = sessionData.session?.user;
+  if (!user) return renderAuthChoice();
+  const { data: profile } = await supabase.from('profiles').select('full_name, email, whatsapp').eq('id', user.id).maybeSingle();
+  const fullName = profile?.full_name || user.user_metadata?.full_name || '';
+  const whatsapp = profile?.whatsapp || user.user_metadata?.whatsapp || '';
+  const email = user.email || profile?.email || '';
+  app.innerHTML = frame(`
+    <button class="back-button" type="button" data-action="back-catalog">‹&nbsp; Volver</button>
+    <div class="profile-heading"><div class="profile-avatar" aria-hidden="true">${escapeHtml((fullName || email || 'C').trim().charAt(0).toUpperCase())}</div><p class="eyebrow">MI CUENTA</p><h1>Mi perfil</h1><p>Actualiza tus datos para coordinar tus pedidos.</p></div>
+    <form class="profile-form" id="profile-form" novalidate>
+      <div class="field-group"><label for="profile-full-name">Nombre completo <span aria-hidden="true">*</span></label><input id="profile-full-name" type="text" autocomplete="name" value="${escapeHtml(fullName)}" required minlength="2" /></div>
+      <div class="field-group"><label for="profile-whatsapp">Teléfono de WhatsApp <span aria-hidden="true">*</span></label><input id="profile-whatsapp" type="tel" inputmode="tel" autocomplete="tel" value="${escapeHtml(whatsapp)}" placeholder="+591 700 00000" required /><small>Lo usamos para coordinar la entrega y darte soporte.</small></div>
+      <div class="field-group"><label for="profile-email">Correo electrónico</label><input id="profile-email" type="email" value="${escapeHtml(email)}" readonly aria-describedby="profile-email-help" /><small id="profile-email-help">El correo identifica tu cuenta y no se puede editar aquí.</small></div>
+      <p class="form-status" id="profile-status" role="status" aria-live="polite"></p><button class="primary-button form-submit" type="submit">Guardar cambios</button>
+    </form>
+  `, 'auth form-screen profile-screen');
+}
+
+async function handleProfileSave(form) {
+  const status = form.querySelector('#profile-status');
+  const fullName = form.querySelector('#profile-full-name');
+  const whatsapp = form.querySelector('#profile-whatsapp');
+  fullName.setCustomValidity(hasSuspiciousInput(fullName.value) ? 'Revisa el nombre antes de continuar.' : '');
+  whatsapp.setCustomValidity(boliviaPhonePattern.test(normalizePhone(whatsapp.value)) ? '' : 'Ingresa un número móvil boliviano válido.');
+  if (!form.reportValidity()) { status.textContent = 'Revisa los campos marcados antes de continuar.'; return; }
+  const { data } = await supabase.auth.getSession();
+  if (!data.session?.user) { status.textContent = 'Tu sesión expiró. Inicia sesión nuevamente.'; return; }
+  status.textContent = 'Guardando cambios...';
+  const { error } = await supabase.from('profiles').update({ full_name: fullName.value.trim(), whatsapp: normalizePhone(whatsapp.value), updated_at: new Date().toISOString() }).eq('id', data.session.user.id);
+  if (error) { status.textContent = 'No se pudo actualizar el perfil. Intenta nuevamente.'; return; }
+  status.textContent = 'Perfil actualizado correctamente.';
 }
 
 function attachSignupValidation() {
@@ -189,11 +232,11 @@ async function handleFacebookLogin() {
 app.addEventListener('click', async (event) => {
   const action = event.target.closest('[data-action]')?.dataset.action;
   if (!action) return;
-  if (action === 'start') renderAuthChoice(); if (action === 'back') renderWelcome(); if (action === 'back-auth') renderAuthChoice(); if (action === 'create-account') renderCreateAccount();  if (action === 'login') renderLogin(); if (action === 'facebook-login') await handleFacebookLogin(); if (action === 'guest') renderGuestHome(false); if (action === 'account') renderAuthChoice(); if (action === 'require-auth') setStatus('#catalog-status', 'Para comprar necesitas iniciar sesión o crear una cuenta.'); if (action === 'reset-password') await handleResetPassword();
+  if (action === 'start') renderAuthChoice(); if (action === 'back') renderWelcome(); if (action === 'back-auth') renderAuthChoice(); if (action === 'back-catalog') renderGuestHome(true); if (action === 'create-account') renderCreateAccount(); if (action === 'login') renderLogin(); if (action === 'facebook-login') await handleFacebookLogin(); if (action === 'guest') renderGuestHome(false); if (action === 'open-menu') { document.querySelector('#side-drawer')?.classList.add('open'); document.querySelector('.drawer-backdrop')?.classList.add('open'); document.querySelector('#side-drawer')?.setAttribute('aria-hidden', 'false'); } if (action === 'close-menu') { document.querySelector('#side-drawer')?.classList.remove('open'); document.querySelector('.drawer-backdrop')?.classList.remove('open'); document.querySelector('#side-drawer')?.setAttribute('aria-hidden', 'true'); } if (action === 'profile') await renderProfile(); if (action === 'account') renderAuthChoice(); if (action === 'require-auth') setStatus('#catalog-status', 'Para comprar necesitas iniciar sesión o crear una cuenta.'); if (action === 'reset-password') await handleResetPassword();
 });
 
 app.addEventListener('submit', async (event) => {
-  const signup = event.target.closest('#signup-form'); const login = event.target.closest('#login-form'); if (!signup && !login) return; event.preventDefault(); if (signup) await handleSignup(signup); if (login) await handleLogin(login);
+  const signup = event.target.closest('#signup-form'); const login = event.target.closest('#login-form'); const profile = event.target.closest('#profile-form'); if (!signup && !login && !profile) return; event.preventDefault(); if (signup) await handleSignup(signup); if (login) await handleLogin(login); if (profile) await handleProfileSave(profile);
 });
 
 window.addEventListener('beforeinstallprompt', (event) => {
