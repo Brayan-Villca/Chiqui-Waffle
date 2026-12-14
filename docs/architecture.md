@@ -1,0 +1,82 @@
+# Chiqui Waffles — Arquitectura inicial
+
+## Objetivo
+
+Construir una PWA mobile-first para pedidos de waffles, empezando con un prototipo ejecutable y evolucionando hacia autenticación, catálogo, carrito y pedidos reales.
+
+## Capas
+
+```text
+PWA estática
+├── index.html
+├── styles.css
+├── app.js
+├── manifest.json
+└── sw.js
+        │
+        ▼
+Supabase
+├── Auth: correo/contraseña, Google y Facebook
+├── profiles: nombre, correo, WhatsApp
+├── products: waffles, toppings, precios, disponibilidad
+├── orders: usuario, dirección, total, estado
+└── order_items: productos y cantidades
+```
+
+## Primer slice actual
+
+```text
+Splash
+→ Bienvenida
+→ ¿Cómo quieres continuar?
+→ Crear una cuenta
+→ Formulario con nombre, correo, WhatsApp y contraseña
+```
+
+Google y Facebook siguen simulados en esta etapa. La autenticación real debe ejecutarse con Supabase Auth; la PWA no debe manejar secretos OAuth.
+
+## Datos mínimos del perfil
+
+- `id`: UUID de Supabase Auth.
+- `full_name`: nombre completo.
+- `email`: correo verificado.
+- `whatsapp`: móvil boliviano.
+- `created_at`.
+
+El teléfono es requerido para entregas y soporte. Si el usuario entra con Google o Facebook sin teléfono, debe pasar por una pantalla de completar perfil antes de pedir.
+
+## Seguridad
+
+La validación actual es solo UX/UI. Antes de producción:
+
+- Repetir todas las validaciones en el servidor.
+- Usar Supabase Auth para contraseñas; nunca guardar contraseñas propias en la tabla `profiles`.
+- Usar políticas RLS para que cada usuario solo vea sus perfiles y pedidos.
+- Usar consultas parametrizadas o el cliente oficial, nunca concatenar SQL con datos del usuario.
+- Mantener secretos OAuth y claves de servicio fuera del frontend.
+- Verificar correo y, si se necesita OTP, elegir un proveedor real para WhatsApp.
+
+## Despliegue
+
+- Desarrollo: `http://localhost:4173`.
+- Preview: Vercel con URL `*.vercel.app`.
+- Producción: dominio propio + HTTPS + proyecto Supabase con backups y límites revisados.
+
+## Flujo de ramas
+
+```text
+main       → producción
+feature/* → cambios de una funcionalidad
+```
+
+Cada cambio debe probarse localmente antes de fusionarlo a `main`.
+
+## Próximos pasos
+
+1. Crear el repositorio remoto.
+2. Subir este primer slice.
+3. Conectar el repositorio a Vercel.
+4. Crear el proyecto Supabase.
+5. Implementar registro e inicio de sesión por correo.
+6. Añadir OAuth Google y Facebook.
+7. Crear catálogo y carrito.
