@@ -49,6 +49,8 @@ Las credenciales públicas de frontend están en `.env.local`, que está ignorad
 
 ## Datos mínimos del perfil
 
+La tabla inicial `public.profiles` ya fue creada en Supabase con RLS y políticas para que cada usuario autenticado solo pueda leer, insertar y actualizar su propio registro.
+
 - `id`: UUID de Supabase Auth.
 - `full_name`: nombre completo.
 - `email`: correo verificado.
