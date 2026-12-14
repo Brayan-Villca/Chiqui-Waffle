@@ -8,7 +8,7 @@ Primer prototipo mobile-first de Chiqui Waffles. Incluye:
 4. Registro real con Supabase Auth por correo y contraseña.
 5. Verificación de correo y recuperación de contraseña.
 6. Perfil vinculado a `public.profiles` con nombre, correo y WhatsApp.
-7. Catálogo inicial de prueba: el invitado puede explorar, pero necesita sesión para comprar.
+7. Catálogo inicial de prueba: las tarjetas agregan productos al carrito y el invitado necesita sesión para continuar con la compra.
 
 ## Ejecutar localmente
 

@@ -34,7 +34,7 @@ Splash
 ├── Iniciar sesión
 │   └── Correo, contraseña y recuperación
 └── Continuar como invitado
-    └── Catálogo de prueba; comprar requiere sesión
+    └── Catálogo, carrito local; comprar requiere sesión
 ```
 
 Google y Meta quedan fuera de este slice hasta configurar sus aplicaciones OAuth. La autenticación real de correo se ejecuta con Supabase Auth; la PWA no maneja secretos.

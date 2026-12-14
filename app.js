@@ -10,6 +10,12 @@ const supabase = supabaseConfigured ? createClient(supabaseUrl, supabasePublisha
 const suspiciousInputPattern = /(?:--|;|\/\*|\*\/|\b(?:select|insert|update|delete|drop|union|alter|create|truncate)\b)/i;
 const ascendingOrDescendingDigits = /(?:0123|1234|2345|3456|4567|5678|6789|9876|8765|7654|6543|5432|4321|3210)/;
 const boliviaPhonePattern = /^(?:\+?591)?[67]\d{7}$/;
+const CART_STORAGE_KEY = 'chiqui-waffles-cart-v1';
+const PRODUCTS = [
+  { id: 'clasico', name: 'Waffle clásico', description: 'Con azúcar impalpable y miel.', price: 18, emoji: '🧇' },
+  { id: 'frutal', name: 'Waffle frutal', description: 'Frutilla, banana y crema.', price: 25, emoji: '🧇' },
+  { id: 'chocolate', name: 'Waffle chocolate', description: 'Chocolate, galleta y crema.', price: 28, emoji: '🧇' },
+];
 const icon = (letter, className = '') => `<span class="provider-icon ${className}" aria-hidden="true">${letter}</span>`;
 const frame = (content, className = '') => `<section class="phone screen ${className}">${content}</section>`;
 const escapeHtml = (value = '') => String(value).replace(/[&<>'"]/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[character]));
@@ -37,6 +43,55 @@ function setStatus(selector, message, tone = '') {
   if (!element) return;
   element.textContent = message;
   element.dataset.tone = tone;
+}
+
+function getCart() {
+  try {
+    const stored = JSON.parse(localStorage.getItem(CART_STORAGE_KEY) || '[]');
+    return Array.isArray(stored) ? stored.filter((item) => PRODUCTS.some((product) => product.id === item.id) && Number(item.quantity) > 0).map((item) => ({ id: item.id, quantity: Math.min(99, Math.max(1, Number(item.quantity))) })) : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveCart(cart) {
+  localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
+}
+
+function cartCount(cart = getCart()) {
+  return cart.reduce((total, item) => total + item.quantity, 0);
+}
+
+function cartDetails(cart = getCart()) {
+  return cart.map((item) => ({ ...item, product: PRODUCTS.find((product) => product.id === item.id) })).filter((item) => item.product);
+}
+
+function cartTotal(cart = getCart()) {
+  return cartDetails(cart).reduce((total, item) => total + item.product.price * item.quantity, 0);
+}
+
+function formatPrice(value) {
+  return `Bs. ${new Intl.NumberFormat('es-BO', { maximumFractionDigits: 0 }).format(value)}`;
+}
+
+function addToCart(productId) {
+  const cart = getCart();
+  const existing = cart.find((item) => item.id === productId);
+  if (existing) existing.quantity = Math.min(99, existing.quantity + 1);
+  else cart.push({ id: productId, quantity: 1 });
+  saveCart(cart);
+}
+
+function changeCartQuantity(productId, delta) {
+  const cart = getCart();
+  const item = cart.find((entry) => entry.id === productId);
+  if (!item) return;
+  item.quantity += delta;
+  saveCart(item.quantity > 0 ? cart : cart.filter((entry) => entry.id !== productId));
+}
+
+function removeFromCart(productId) {
+  saveCart(getCart().filter((item) => item.id !== productId));
 }
 
 function renderSplash() {
@@ -110,22 +165,43 @@ function renderLogin() {
   `, 'auth form-screen');
 }
 
-function renderGuestHome(authenticated = false) {
+function renderGuestHome(authenticated = false, notice = '') {
+  const cart = getCart();
+  const productCards = PRODUCTS.map((product) => `
+    <article class="product-card" data-action="add-product" data-product-id="${product.id}" tabindex="0" role="button" aria-label="Agregar ${escapeHtml(product.name)} al carrito">
+      <div class="product-art waffle-art" aria-hidden="true">${product.emoji}</div>
+      <div><h2>${escapeHtml(product.name)}</h2><p>${escapeHtml(product.description)}</p><strong>${formatPrice(product.price)}</strong></div>
+      <button type="button" class="small-button" data-action="add-product" data-product-id="${product.id}">Agregar</button>
+    </article>
+  `).join('');
   app.innerHTML = frame(`
-    <div class="guest-header"><button class="menu-button" type="button" data-action="open-menu" aria-label="Abrir menú" aria-expanded="false">☰</button><img class="brand-image compact-logo" src="./assets/logo-chiqui-waffles.png" alt="Chiqui Waffle" /><span class="guest-badge">${authenticated ? 'Sesión iniciada' : 'Modo invitado'}</span></div>
-    <div class="catalog-heading"><p class="eyebrow">MENÚ DE HOY</p><h1>Elige tu momento dulce</h1><p>Explora nuestros waffles. Para comprar tendrás que iniciar sesión.</p></div>
-    <div class="product-list">
-      <article class="product-card"><div class="product-art waffle-art" aria-hidden="true">🧇</div><div><h2>Waffle clásico</h2><p>Con azúcar impalpable y miel.</p><strong>Bs. 18</strong></div><button type="button" class="small-button" data-action="require-auth">Comprar</button></article>
-      <article class="product-card"><div class="product-art waffle-art" aria-hidden="true">🧇</div><div><h2>Waffle frutal</h2><p>Frutilla, banana y crema.</p><strong>Bs. 25</strong></div><button type="button" class="small-button" data-action="require-auth">Comprar</button></article>
-    </div>
-    <p class="form-status catalog-status" id="catalog-status" role="status" aria-live="polite"></p><button class="secondary-button" type="button" data-action="account">${authenticated ? 'Ver mi cuenta' : 'Iniciar sesión para comprar'}</button>
+    <div class="guest-header"><button class="menu-button" type="button" data-action="open-menu" aria-label="Abrir menú" aria-expanded="false">☰</button><img class="brand-image compact-logo" src="./assets/logo-chiqui-waffles.png" alt="Chiqui Waffle" /><div class="header-actions"><button class="cart-button" type="button" data-action="cart" aria-label="Abrir carrito">🛒<span class="cart-count">${cartCount(cart)}</span></button><span class="guest-badge">${authenticated ? 'Sesión iniciada' : 'Modo invitado'}</span></div></div>
+    <div class="catalog-heading"><p class="eyebrow">MENÚ DE HOY</p><h1>Elige tu momento dulce</h1><p>Explora nuestros waffles. Toca una tarjeta o pulsa Agregar para sumarlo al carrito.</p></div>
+    <div class="product-list">${productCards}</div>
+    <p class="form-status catalog-status" id="catalog-status" role="status" aria-live="polite">${escapeHtml(notice)}</p><button class="secondary-button" type="button" data-action="account">${authenticated ? 'Ver mi cuenta' : 'Iniciar sesión para comprar'}</button>
     <div class="drawer-backdrop" data-action="close-menu" aria-hidden="true"></div>
     <aside class="side-drawer" id="side-drawer" aria-label="Menú lateral" aria-hidden="true">
-      <div class="drawer-header"><div><p class="eyebrow">CHiqui WAFFLES</p><h2>Menú</h2></div><button class="drawer-close" type="button" data-action="close-menu" aria-label="Cerrar menú">×</button></div>
-      <nav class="drawer-nav"><button class="drawer-item active" type="button" data-action="profile">${icon('◉', 'drawer-icon')}<span><strong>Perfil</strong><small>Nombre, WhatsApp y correo</small></span><span aria-hidden="true">›</span></button></nav>
+      <div class="drawer-header"><div><p class="eyebrow">CHIQUI WAFFLES</p><h2>Menú</h2></div><button class="drawer-close" type="button" data-action="close-menu" aria-label="Cerrar menú">×</button></div>
+      <nav class="drawer-nav"><button class="drawer-item active" type="button" data-action="profile">${icon('◉', 'drawer-icon')}<span><strong>Perfil</strong><small>Nombre, WhatsApp y correo</small></span><span aria-hidden="true">›</span></button><button class="drawer-item" type="button" data-action="cart">${icon('🛒', 'drawer-icon')}<span><strong>Carrito</strong><small>${cartCount(cart)} producto(s)</small></span><span aria-hidden="true">›</span></button></nav>
       <p class="drawer-note">El correo se mantiene intacto porque identifica tu cuenta.</p>
     </aside>
   `, 'catalog-screen');
+}
+
+function renderCart(authenticated = false) {
+  const details = cartDetails();
+  const items = details.length ? details.map(({ product, quantity }) => `
+    <article class="cart-item"><div class="product-art cart-art" aria-hidden="true">${product.emoji}</div><div class="cart-item-info"><h2>${escapeHtml(product.name)}</h2><strong>${formatPrice(product.price * quantity)}</strong><div class="quantity-control"><button type="button" data-action="decrease-item" data-product-id="${product.id}" aria-label="Disminuir cantidad">−</button><span>${quantity}</span><button type="button" data-action="increase-item" data-product-id="${product.id}" aria-label="Aumentar cantidad">+</button></div></div><button class="remove-button" type="button" data-action="remove-item" data-product-id="${product.id}" aria-label="Quitar ${escapeHtml(product.name)}">×</button></article>
+  `).join('') : '<div class="empty-cart"><div class="empty-cart-icon" aria-hidden="true">🛒</div><h2>Tu carrito está vacío</h2><p>Agrega un waffle desde el menú para verlo aquí.</p></div>';
+  app.innerHTML = frame(`
+    <button class="back-button" type="button" data-action="back-catalog">‹&nbsp; Volver al menú</button>
+    <div class="cart-heading"><p class="eyebrow">TU PEDIDO</p><h1>Mi carrito</h1><p>${details.length ? `${cartCount()} producto(s) seleccionados` : 'Todavía no agregaste productos.'}</p></div>
+    <div class="cart-list">${items}</div>
+    <div class="cart-summary"><div><span>Subtotal</span><strong>${formatPrice(cartTotal())}</strong></div><small>El costo de entrega se coordina después.</small></div>
+    <p class="form-status" id="cart-status" role="status" aria-live="polite"></p>
+    <button class="primary-button form-submit" type="button" data-action="checkout" ${details.length ? '' : 'disabled'}>Continuar con el pedido</button>
+    ${authenticated ? '' : '<p class="form-legal">Para continuar con la compra necesitas iniciar sesión.</p>'}
+  `, 'catalog-screen cart-screen');
 }
 
 async function renderProfile() {
@@ -229,10 +305,47 @@ async function handleFacebookLogin() {
   if (error) setStatus('#auth-status', error.message);
 }
 
+async function hasActiveSession() {
+  if (!supabase) return false;
+  const { data } = await supabase.auth.getSession();
+  return Boolean(data.session);
+}
+
 app.addEventListener('click', async (event) => {
-  const action = event.target.closest('[data-action]')?.dataset.action;
+  const target = event.target.closest('[data-action]');
+  const action = target?.dataset.action;
   if (!action) return;
-  if (action === 'start') renderAuthChoice(); if (action === 'back') renderWelcome(); if (action === 'back-auth') renderAuthChoice(); if (action === 'back-catalog') renderGuestHome(true); if (action === 'create-account') renderCreateAccount(); if (action === 'login') renderLogin(); if (action === 'facebook-login') await handleFacebookLogin(); if (action === 'guest') renderGuestHome(false); if (action === 'open-menu') { document.querySelector('#side-drawer')?.classList.add('open'); document.querySelector('.drawer-backdrop')?.classList.add('open'); document.querySelector('#side-drawer')?.setAttribute('aria-hidden', 'false'); } if (action === 'close-menu') { document.querySelector('#side-drawer')?.classList.remove('open'); document.querySelector('.drawer-backdrop')?.classList.remove('open'); document.querySelector('#side-drawer')?.setAttribute('aria-hidden', 'true'); } if (action === 'profile') await renderProfile(); if (action === 'account') renderAuthChoice(); if (action === 'require-auth') setStatus('#catalog-status', 'Para comprar necesitas iniciar sesión o crear una cuenta.'); if (action === 'reset-password') await handleResetPassword();
+  if (action === 'start') renderAuthChoice();
+  if (action === 'back') renderWelcome();
+  if (action === 'back-auth') renderAuthChoice();
+  if (action === 'back-catalog') renderGuestHome(await hasActiveSession());
+  if (action === 'create-account') renderCreateAccount();
+  if (action === 'login') renderLogin();
+  if (action === 'facebook-login') await handleFacebookLogin();
+  if (action === 'guest') renderGuestHome(false);
+  if (action === 'open-menu') { document.querySelector('#side-drawer')?.classList.add('open'); document.querySelector('.drawer-backdrop')?.classList.add('open'); document.querySelector('#side-drawer')?.setAttribute('aria-hidden', 'false'); }
+  if (action === 'close-menu') { document.querySelector('#side-drawer')?.classList.remove('open'); document.querySelector('.drawer-backdrop')?.classList.remove('open'); document.querySelector('#side-drawer')?.setAttribute('aria-hidden', 'true'); }
+  if (action === 'profile') await renderProfile();
+  if (action === 'cart') renderCart(await hasActiveSession());
+  if (action === 'add-product') { addToCart(target.dataset.productId); renderGuestHome(await hasActiveSession(), 'Producto agregado al carrito.'); }
+  if (action === 'increase-item') { changeCartQuantity(target.dataset.productId, 1); renderCart(await hasActiveSession()); }
+  if (action === 'decrease-item') { changeCartQuantity(target.dataset.productId, -1); renderCart(await hasActiveSession()); }
+  if (action === 'remove-item') { removeFromCart(target.dataset.productId); renderCart(await hasActiveSession()); }
+  if (action === 'checkout') {
+    if (!await hasActiveSession()) setStatus('#cart-status', 'Para continuar con la compra necesitas iniciar sesión.');
+    else setStatus('#cart-status', 'El carrito está listo. La creación del pedido se añadirá en el siguiente paso.');
+  }
+  if (action === 'account') renderAuthChoice();
+  if (action === 'require-auth') setStatus('#catalog-status', 'Para comprar necesitas iniciar sesión o crear una cuenta.');
+  if (action === 'reset-password') await handleResetPassword();
+});
+
+app.addEventListener('keydown', async (event) => {
+  const card = event.target.closest('.product-card[data-action="add-product"]');
+  if (!card || (event.key !== 'Enter' && event.key !== ' ')) return;
+  event.preventDefault();
+  addToCart(card.dataset.productId);
+  renderGuestHome(await hasActiveSession(), 'Producto agregado al carrito.');
 });
 
 app.addEventListener('submit', async (event) => {

@@ -126,6 +126,9 @@ button:focus-visible, input:focus-visible { outline: 3px solid #0b57d0; outline-
 .menu-button { width: 44px; height: 44px; border: 1px solid var(--line); border-radius: 14px; color: var(--brown); background: var(--white); font-size: 1.35rem; line-height: 1; }
 .guest-header { display: flex; align-items: center; justify-content: space-between; }
 .guest-header .compact-logo { width: 54px; height: 70px; margin: 0; }
+.header-actions { display: flex; align-items: center; gap: 8px; }
+.cart-button { position: relative; width: 44px; height: 44px; border: 1px solid var(--line); border-radius: 14px; background: var(--white); font-size: 1.15rem; }
+.cart-count { position: absolute; top: -7px; right: -7px; min-width: 20px; height: 20px; display: grid; place-items: center; border: 2px solid var(--cream); border-radius: 50%; color: var(--white); background: var(--orange); font-size: .65rem; font-weight: 900; }
 .guest-badge { border-radius: 999px; padding: 8px 12px; color: var(--brown); background: var(--yellow); font-size: .72rem; font-weight: 850; }
 .drawer-backdrop { position: absolute; z-index: 5; inset: 0; visibility: hidden; opacity: 0; background: rgba(45, 24, 4, .36); transition: opacity 180ms ease, visibility 180ms ease; }
 .drawer-backdrop.open { visibility: visible; opacity: 1; }
@@ -155,6 +158,8 @@ button:focus-visible, input:focus-visible { outline: 3px solid #0b57d0; outline-
 .catalog-heading p:last-child { margin: 12px 0 0; color: var(--muted); font-size: .86rem; line-height: 1.4; }
 .product-list { display: grid; gap: 14px; }
 .product-card { display: grid; grid-template-columns: 58px 1fr auto; align-items: center; gap: 12px; padding: 14px; border: 1px solid rgba(45, 24, 4, .08); border-radius: 20px; background: var(--white); box-shadow: 0 6px 16px rgba(45, 24, 4, .07); }
+.product-card[role="button"] { cursor: pointer; }
+.product-card[role="button"]:focus-visible { outline: 3px solid #0b57d0; outline-offset: 3px; }
 .product-art { width: 58px; height: 58px; display: grid; place-items: center; border-radius: 16px; background: var(--yellow); font-size: 2rem; }
 .product-card h2 { margin: 0; font-size: .95rem; }
 .product-card p { margin: 4px 0; color: var(--muted); font-size: .72rem; line-height: 1.25; }
@@ -164,6 +169,30 @@ button:focus-visible, input:focus-visible { outline: 3px solid #0b57d0; outline-
 .secondary-button { width: 100%; min-height: 50px; border: 1px solid var(--brown); border-radius: 999px; color: var(--brown); background: transparent; font-weight: 850; }
 
 .form-screen { overflow-y: auto; }
+.cart-screen { overflow-y: auto; }
+.cart-heading { margin-top: 20px; }
+.cart-heading h1 { margin: 0; font-size: 2rem; letter-spacing: -.05em; }
+.cart-heading p:last-child { margin: 10px 0 0; color: var(--muted); font-size: .84rem; }
+.cart-list { display: grid; gap: 12px; margin-top: 24px; }
+.cart-item { display: grid; grid-template-columns: 54px 1fr 28px; align-items: center; gap: 12px; padding: 12px; border: 1px solid rgba(45, 24, 4, .08); border-radius: 18px; background: var(--white); }
+.cart-art { width: 54px; height: 54px; font-size: 1.7rem; }
+.cart-item-info { min-width: 0; }
+.cart-item-info h2 { margin: 0; font-size: .9rem; }
+.cart-item-info strong { display: block; margin-top: 4px; font-size: .8rem; }
+.quantity-control { display: inline-flex; align-items: center; gap: 10px; margin-top: 8px; padding: 3px; border-radius: 999px; background: var(--cream); }
+.quantity-control button { width: 26px; height: 26px; border: 0; border-radius: 50%; color: var(--brown); background: var(--white); font-size: 1rem; font-weight: 900; }
+.quantity-control span { min-width: 16px; text-align: center; font-size: .78rem; font-weight: 850; }
+.remove-button { width: 28px; height: 28px; border: 0; border-radius: 50%; color: var(--muted); background: transparent; font-size: 1.25rem; }
+.empty-cart { padding: 42px 16px; border: 1px dashed var(--line); border-radius: 20px; text-align: center; }
+.empty-cart-icon { font-size: 2.6rem; }
+.empty-cart h2 { margin: 14px 0 0; font-size: 1.05rem; }
+.empty-cart p { margin: 8px 0 0; color: var(--muted); font-size: .8rem; }
+.cart-summary { display: grid; gap: 6px; margin-top: auto; padding: 18px 0 4px; border-top: 1px solid var(--line); }
+.cart-summary > div { display: flex; align-items: center; justify-content: space-between; }
+.cart-summary strong { font-size: 1.1rem; }
+.cart-summary small { color: var(--muted); font-size: .72rem; }
+.primary-button:disabled { cursor: not-allowed; opacity: .45; transform: none; box-shadow: none; }
+
 .form-heading { margin-top: 22px; }
 .form-heading h1 { margin-top: 22px; }
 .signup-form { display: grid; gap: 16px; margin-top: 24px; }
