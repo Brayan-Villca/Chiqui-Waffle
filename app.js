@@ -7,6 +7,7 @@ let deferredInstallPrompt = null;
 let pendingDeliveryCoordinates = null;
 let deliveryMap = null;
 let deliveryMarker = null;
+let productImageViewer = null;
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
 const supabasePublishableKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
 const supabaseConfigured = Boolean(supabaseUrl && supabasePublishableKey);
@@ -274,7 +275,7 @@ function renderLogin() {
 function renderGuestHome(authenticated = false, notice = '') {
   const cart = getCart();
   const productCards = PRODUCTS.map((product) => `
-    <article class="product-card" data-action="add-product" data-product-id="${product.id}" tabindex="0" role="button" aria-label="Agregar ${escapeHtml(product.name)} al carrito">
+    <article class="product-card" data-action="view-product" data-product-id="${product.id}" tabindex="0" role="button" aria-label="Ver detalles de ${escapeHtml(product.name)}">
       <button class="product-art waffle-art product-photo-button" type="button" data-action="view-product" data-product-id="${product.id}" aria-label="Ver detalles de ${escapeHtml(product.name)}"><img src="${product.image}" alt="${escapeHtml(product.name)}" loading="eager" decoding="async" /></button>
       <div><h2>${escapeHtml(product.name)}</h2><p>${escapeHtml(product.description)}</p><strong>${formatPrice(product.price)}</strong></div>
       <button type="button" class="small-button" data-action="add-product" data-product-id="${product.id}">Agregar</button>
@@ -301,11 +302,71 @@ function renderProductModal(productId) {
   const phone = app.querySelector('.phone');
   if (!product || !phone) return;
   document.querySelector('#product-modal')?.remove();
-  phone.insertAdjacentHTML('beforeend', `<div class="product-modal" id="product-modal" role="dialog" aria-modal="true" aria-labelledby="product-modal-title"><div class="product-modal-backdrop" data-action="close-product"></div><section class="product-modal-card"><button class="product-modal-close" type="button" data-action="close-product" aria-label="Cerrar detalles">×</button><img class="product-modal-image" src="${product.image}" alt="${escapeHtml(product.name)}" /><div class="product-modal-content"><p class="eyebrow">DETALLES DEL PRODUCTO</p><h2 id="product-modal-title">${escapeHtml(product.name)}</h2><p class="product-modal-price">${formatPrice(product.price)}</p><h3>¿Qué lleva?</h3><ul>${product.ingredients.map((ingredient) => `<li>${escapeHtml(ingredient)}</li>`).join('')}</ul><button class="primary-button" type="button" data-action="add-from-modal" data-product-id="${product.id}">Agregar al carrito</button></div></section></div>`);
+  phone.insertAdjacentHTML('beforeend', `<div class="product-modal" id="product-modal" role="dialog" aria-modal="true" aria-labelledby="product-modal-title"><div class="product-modal-backdrop" data-action="close-product"></div><section class="product-modal-card"><button class="product-modal-close" type="button" data-action="close-product" aria-label="Cerrar detalles">×</button><div class="product-image-stage" id="product-image-stage"><img class="product-modal-image" id="product-modal-image" src="${product.image}" alt="${escapeHtml(product.name)}" draggable="false" /><span class="zoom-hint">Mueve la imagen o usa los controles para ampliar</span></div><div class="zoom-controls" aria-label="Controles de imagen"><button type="button" data-action="zoom-out" aria-label="Alejar imagen">−</button><span id="zoom-level">100%</span><button type="button" data-action="zoom-in" aria-label="Acercar imagen">+</button><button class="zoom-reset" type="button" data-action="zoom-reset">Restablecer</button></div><div class="product-modal-content"><p class="eyebrow">DETALLES DEL PRODUCTO</p><h2 id="product-modal-title">${escapeHtml(product.name)}</h2><p class="product-modal-price">${formatPrice(product.price)}</p><h3>¿Qué lleva?</h3><ul>${product.ingredients.map((ingredient) => `<li>${escapeHtml(ingredient)}</li>`).join('')}</ul><button class="primary-button" type="button" data-action="add-from-modal" data-product-id="${product.id}">Agregar al carrito</button></div></section></div>`);
+  setupProductImageViewer();
+}
+
+function setupProductImageViewer() {
+  const stage = document.querySelector('#product-image-stage');
+  const image = document.querySelector('#product-modal-image');
+  if (!stage || !image) return;
+  const state = { scale: 1, x: 0, y: 0, pointers: new Map(), pinchDistance: 0, pinchScale: 1, dragX: 0, dragY: 0 };
+  productImageViewer = state;
+  const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+  const distance = () => {
+    const points = [...state.pointers.values()];
+    if (points.length < 2) return 0;
+    return Math.hypot(points[0].x - points[1].x, points[0].y - points[1].y);
+  };
+  const apply = () => {
+    const maxX = stage.clientWidth * (state.scale - 1) / 2;
+    const maxY = stage.clientHeight * (state.scale - 1) / 2;
+    state.x = clamp(state.x, -maxX, maxX);
+    state.y = clamp(state.y, -maxY, maxY);
+    image.style.transform = `translate(${state.x}px, ${state.y}px) scale(${state.scale})`;
+    const zoomLevel = document.querySelector('#zoom-level');
+    if (zoomLevel) zoomLevel.textContent = `${Math.round(state.scale * 100)}%`;
+    image.classList.toggle('is-zoomed', state.scale > 1);
+  };
+  state.apply = apply;
+  state.setZoom = (nextScale) => { state.scale = clamp(nextScale, 1, 3); if (state.scale === 1) { state.x = 0; state.y = 0; } apply(); };
+  stage.addEventListener('pointerdown', (event) => {
+    stage.setPointerCapture(event.pointerId);
+    state.pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    if (state.pointers.size === 2) { state.pinchDistance = distance(); state.pinchScale = state.scale; }
+    state.dragX = event.clientX - state.x;
+    state.dragY = event.clientY - state.y;
+  });
+  stage.addEventListener('pointermove', (event) => {
+    if (!state.pointers.has(event.pointerId)) return;
+    state.pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    if (state.pointers.size === 2 && state.pinchDistance) {
+      state.setZoom(state.pinchScale * (distance() / state.pinchDistance));
+    } else if (state.scale > 1) {
+      state.x = event.clientX - state.dragX;
+      state.y = event.clientY - state.dragY;
+      apply();
+    }
+  });
+  const releasePointer = (event) => { state.pointers.delete(event.pointerId); if (state.pointers.size < 2) state.pinchDistance = 0; };
+  stage.addEventListener('pointerup', releasePointer);
+  stage.addEventListener('pointercancel', releasePointer);
+  stage.addEventListener('wheel', (event) => { event.preventDefault(); state.setZoom(state.scale + (event.deltaY < 0 ? .2 : -.2)); }, { passive: false });
+  stage.addEventListener('dblclick', () => state.setZoom(state.scale > 1 ? 1 : 2));
+  apply();
 }
 
 function closeProductModal() {
+  productImageViewer = null;
   document.querySelector('#product-modal')?.remove();
+}
+
+function changeProductZoom(delta) {
+  productImageViewer?.setZoom(productImageViewer.scale + delta);
+}
+
+function resetProductZoom() {
+  productImageViewer?.setZoom(1);
 }
 
 function renderCart(authenticated = false) {
@@ -584,6 +645,9 @@ app.addEventListener('click', async (event) => {
   if (action === 'logout') await handleLogout();
   if (action === 'view-product') renderProductModal(target.dataset.productId);
   if (action === 'close-product') closeProductModal();
+  if (action === 'zoom-in') changeProductZoom(.25);
+  if (action === 'zoom-out') changeProductZoom(-.25);
+  if (action === 'zoom-reset') resetProductZoom();
   if (action === 'add-from-modal') { addToCart(target.dataset.productId); closeProductModal(); updateCatalogCartUI(target.dataset.productId); }
   if (action === 'add-product') { addToCart(target.dataset.productId); updateCatalogCartUI(target.dataset.productId); }
   if (action === 'increase-item') { changeCartQuantity(target.dataset.productId, 1); renderCart(await hasActiveSession()); }
@@ -601,11 +665,11 @@ app.addEventListener('click', async (event) => {
 
 app.addEventListener('keydown', async (event) => {
   if (event.key === 'Escape' && document.querySelector('#product-modal')) { closeProductModal(); return; }
-  const card = event.target.closest('.product-card[data-action="add-product"]');
+  const card = event.target.closest('.product-card[data-action="view-product"]');
+  if (event.target.closest('[data-action="add-product"]')) return;
   if (!card || (event.key !== 'Enter' && event.key !== ' ')) return;
   event.preventDefault();
-  addToCart(card.dataset.productId);
-  updateCatalogCartUI(card.dataset.productId);
+  renderProductModal(card.dataset.productId);
 });
 
 app.addEventListener('submit', async (event) => {
