@@ -573,7 +573,13 @@ function attachSignupValidation() {
 async function syncProfile(user, profile = {}) {
   if (!supabase || !user) return;
   const pending = JSON.parse(sessionStorage.getItem('pendingProfile') || '{}');
-  const payload = { id: user.id, email: user.email || profile.email || '', full_name: profile.full_name || pending.full_name || user.user_metadata?.full_name || '', whatsapp: profile.whatsapp || pending.whatsapp || user.user_metadata?.whatsapp || '' };
+  const { data: existing } = await supabase.from('profiles').select('full_name, email, whatsapp').eq('id', user.id).maybeSingle();
+  const payload = {
+    id: user.id,
+    email: profile.email || pending.email || existing?.email || user.email || '',
+    full_name: profile.full_name || pending.full_name || existing?.full_name || user.user_metadata?.full_name || '',
+    whatsapp: profile.whatsapp || pending.whatsapp || existing?.whatsapp || user.user_metadata?.whatsapp || '',
+  };
   const { error } = await supabase.from('profiles').upsert(payload, { onConflict: 'id' });
   if (!error) sessionStorage.removeItem('pendingProfile');
 }
