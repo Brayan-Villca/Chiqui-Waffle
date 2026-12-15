@@ -209,6 +209,18 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px
 .product-card h2 { margin: 0; font-size: .95rem; }
 .product-card p { margin: 4px 0; color: var(--muted); font-size: .72rem; line-height: 1.25; }
 .product-card strong { font-size: .82rem; }
+.product-photo-button { padding: 0; border: 0; cursor: zoom-in; }
+.product-modal { position: absolute; z-index: 20; inset: 0; display: grid; align-items: end; }
+.product-modal-backdrop { position: absolute; inset: 0; background: rgba(45, 24, 4, .52); }
+.product-modal-card { position: relative; z-index: 1; max-height: 92%; overflow-y: auto; border-radius: 28px 28px 0 0; background: var(--white); box-shadow: 0 -16px 40px rgba(45, 24, 4, .2); animation: modal-up 220ms ease-out; }
+.product-modal-close { position: absolute; z-index: 2; top: 12px; right: 12px; width: 42px; height: 42px; border: 1px solid rgba(45, 24, 4, .12); border-radius: 50%; color: var(--brown); background: rgba(255, 253, 248, .9); font-size: 1.7rem; line-height: 1; }
+.product-modal-image { display: block; width: 100%; height: 220px; object-fit: cover; background: var(--yellow); }
+.product-modal-content { padding: 20px 24px 26px; }
+.product-modal-content h2 { margin: 0; font-family: 'Candelis', Georgia, cursive; font-size: 2.2rem; font-weight: 400; line-height: 1; }
+.product-modal-price { margin: 8px 0 18px; color: var(--orange); font-weight: 900; }
+.product-modal-content h3 { margin: 0 0 8px; font-size: .92rem; }
+.product-modal-content ul { display: grid; gap: 7px; margin: 0 0 20px; padding-left: 20px; color: var(--muted); font-size: .84rem; line-height: 1.35; }
+.product-modal-content .primary-button { margin-top: 2px; }
 .small-button { min-height: 40px; border: 0; border-radius: 999px; padding: 0 12px; color: var(--white); background: var(--brown); font-size: .72rem; font-weight: 850; }
 .catalog-status { min-height: 2.2em; margin: 0; }
 .secondary-button { width: 100%; min-height: 50px; border: 1px solid var(--brown); border-radius: 999px; color: var(--brown); background: transparent; font-weight: 850; }
@@ -307,6 +319,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px
 @keyframes load { from { transform: translateX(-30px); } to { transform: translateX(90px); } }
 @keyframes cart-bump { 0% { transform: scale(1); } 45% { transform: scale(1.28); } 100% { transform: scale(1); } }
 @keyframes carousel-in { from { opacity: 0; transform: translateX(18px); } to { opacity: 1; transform: translateX(0); } }
+@keyframes modal-up { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
 
 @media (max-width: 480px) {
   .app-shell { padding: 0; }

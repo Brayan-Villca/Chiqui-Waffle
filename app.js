@@ -40,9 +40,9 @@ const INTRO_SLIDES = [
   },
 ];
 const PRODUCTS = [
-  { id: 'clasico', name: 'Waffle clásico', description: 'Con azúcar impalpable y miel.', price: 18, image: './assets/productos-webp/waffle-clasico.webp' },
-  { id: 'frutal', name: 'Waffle frutal', description: 'Frutilla, banana y crema.', price: 25, image: './assets/productos-webp/waffle-frutal.webp' },
-  { id: 'chocolate', name: 'Waffle chocolate', description: 'Chocolate, galleta y crema.', price: 28, image: './assets/productos-webp/waffle-chocolate.webp' },
+  { id: 'clasico', name: 'Waffle clásico', description: 'Con azúcar impalpable y miel.', price: 18, image: './assets/productos-webp/waffle-clasico.webp', ingredients: ['Harina de trigo', 'Mantequilla', 'Jarabe de arce'] },
+  { id: 'frutal', name: 'Waffle frutal', description: 'Frutilla, banana y crema.', price: 25, image: './assets/productos-webp/waffle-frutal.webp', ingredients: ['Harina de trigo', 'Frutilla, plátano, kiwi y arándanos', 'Crema chantilly', 'Miel', 'Azúcar impalpable'] },
+  { id: 'chocolate', name: 'Waffle de chocolate', description: 'Chocolate, galleta y crema.', price: 28, image: './assets/productos-webp/waffle-chocolate.webp', ingredients: ['Harina de trigo', 'Salsa de chocolate', 'Chispas de chocolate', 'Crema chantilly', 'Barquillo y trozos de chocolate'] },
 ];
 const icon = (letter, className = '') => `<span class="provider-icon ${className}" aria-hidden="true">${letter}</span>`;
 let carouselTouchStartX = null;
@@ -275,7 +275,7 @@ function renderGuestHome(authenticated = false, notice = '') {
   const cart = getCart();
   const productCards = PRODUCTS.map((product) => `
     <article class="product-card" data-action="add-product" data-product-id="${product.id}" tabindex="0" role="button" aria-label="Agregar ${escapeHtml(product.name)} al carrito">
-      <div class="product-art waffle-art"><img src="${product.image}" alt="${escapeHtml(product.name)}" loading="eager" decoding="async" /></div>
+      <button class="product-art waffle-art product-photo-button" type="button" data-action="view-product" data-product-id="${product.id}" aria-label="Ver detalles de ${escapeHtml(product.name)}"><img src="${product.image}" alt="${escapeHtml(product.name)}" loading="eager" decoding="async" /></button>
       <div><h2>${escapeHtml(product.name)}</h2><p>${escapeHtml(product.description)}</p><strong>${formatPrice(product.price)}</strong></div>
       <button type="button" class="small-button" data-action="add-product" data-product-id="${product.id}">Agregar</button>
     </article>
@@ -294,6 +294,18 @@ function renderGuestHome(authenticated = false, notice = '') {
       </a>
     </aside>
   `, 'catalog-screen');
+}
+
+function renderProductModal(productId) {
+  const product = PRODUCTS.find((entry) => entry.id === productId);
+  const phone = app.querySelector('.phone');
+  if (!product || !phone) return;
+  document.querySelector('#product-modal')?.remove();
+  phone.insertAdjacentHTML('beforeend', `<div class="product-modal" id="product-modal" role="dialog" aria-modal="true" aria-labelledby="product-modal-title"><div class="product-modal-backdrop" data-action="close-product"></div><section class="product-modal-card"><button class="product-modal-close" type="button" data-action="close-product" aria-label="Cerrar detalles">×</button><img class="product-modal-image" src="${product.image}" alt="${escapeHtml(product.name)}" /><div class="product-modal-content"><p class="eyebrow">DETALLES DEL PRODUCTO</p><h2 id="product-modal-title">${escapeHtml(product.name)}</h2><p class="product-modal-price">${formatPrice(product.price)}</p><h3>¿Qué lleva?</h3><ul>${product.ingredients.map((ingredient) => `<li>${escapeHtml(ingredient)}</li>`).join('')}</ul><button class="primary-button" type="button" data-action="add-from-modal" data-product-id="${product.id}">Agregar al carrito</button></div></section></div>`);
+}
+
+function closeProductModal() {
+  document.querySelector('#product-modal')?.remove();
 }
 
 function renderCart(authenticated = false) {
@@ -570,6 +582,9 @@ app.addEventListener('click', async (event) => {
   if (action === 'profile') await renderProfile();
   if (action === 'cart') renderCart(await hasActiveSession());
   if (action === 'logout') await handleLogout();
+  if (action === 'view-product') renderProductModal(target.dataset.productId);
+  if (action === 'close-product') closeProductModal();
+  if (action === 'add-from-modal') { addToCart(target.dataset.productId); closeProductModal(); updateCatalogCartUI(target.dataset.productId); }
   if (action === 'add-product') { addToCart(target.dataset.productId); updateCatalogCartUI(target.dataset.productId); }
   if (action === 'increase-item') { changeCartQuantity(target.dataset.productId, 1); renderCart(await hasActiveSession()); }
   if (action === 'decrease-item') { changeCartQuantity(target.dataset.productId, -1); renderCart(await hasActiveSession()); }
@@ -585,6 +600,7 @@ app.addEventListener('click', async (event) => {
 });
 
 app.addEventListener('keydown', async (event) => {
+  if (event.key === 'Escape' && document.querySelector('#product-modal')) { closeProductModal(); return; }
   const card = event.target.closest('.product-card[data-action="add-product"]');
   if (!card || (event.key !== 'Enter' && event.key !== ' ')) return;
   event.preventDefault();
