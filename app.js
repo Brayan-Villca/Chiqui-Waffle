@@ -27,17 +27,20 @@ const INTRO_SLIDES = [
     eyebrow: 'LO QUE NOS MUEVE',
     title: 'Misión',
     text: 'Crear momentos divertidos y especiales a través de waffles deliciosos, hechos con dedicación. Queremos ofrecer productos accesibles y una experiencia cercana, alegre y auténtica.',
+    background: './assets/productos-webp/chiqui-waffle-mision.webp',
   },
   {
     eyebrow: 'HACIA DÓNDE VAMOS',
     title: 'Visión',
     text: 'Ser una marca juvenil reconocida por su autenticidad y estilo único, demostrando que un sueño pequeño puede convertirse, con esfuerzo y constancia, en algo grande y memorable.',
+    background: './assets/productos-webp/chiqui-waffle-vision.webp',
   },
   {
     eyebrow: 'NUESTRA ESENCIA',
     title: 'Valores',
     text: 'Somos una marca juvenil, cercana, divertida, emprendedora y auténtica. Trabajamos con esfuerzo, responsabilidad, compromiso, constancia y calidad en cada detalle.',
     tags: ['Juvenil', 'Cercana', 'Divertida', 'Emprendedora', 'Auténtica'],
+    background: './assets/productos-webp/chiqui-waffle-valores.webp',
   },
 ];
 const PRODUCTS = [
@@ -169,7 +172,7 @@ function renderSplash() {
 
 function renderWelcome() {
   const slides = INTRO_SLIDES.map((slide, index) => `
-    <article class="story-slide ${index === 0 ? 'active' : ''}" data-slide-index="${index}" aria-hidden="${index === 0 ? 'false' : 'true'}">
+    <article class="story-slide ${index === 0 ? 'active' : ''}" data-slide-index="${index}" aria-hidden="${index === 0 ? 'false' : 'true'}"${slide.background ? ` style="--story-bg: url('${slide.background}')"` : ''}>
       <div class="story-slide-content"><p class="eyebrow">${slide.eyebrow}</p><h1>${slide.title}</h1><p>${slide.text}</p>${slide.tags ? `<div class="story-tags">${slide.tags.map((tag) => `<span>${tag}</span>`).join('')}</div>` : ''}</div>
     </article>
   `).join('');
