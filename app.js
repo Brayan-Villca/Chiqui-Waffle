@@ -171,14 +171,14 @@ function renderSplash() {
     <div class="loading-copy"><p>Preparando algo delicioso...</p><div class="progress" role="progressbar" aria-label="Cargando Chiqui Waffles"><span></span></div><small>Hecho con cariño, servido con alegría</small></div>
   `, 'splash');
   window.setTimeout(async () => {
-    if (!supabase) return renderLogin();
+    if (!supabase) return renderWelcome();
     const { data } = await supabase.auth.getSession();
     if (data.session) {
       await syncProfile(data.session.user);
       return renderGuestHome(true);
     }
     sanitizeAuthUrl();
-    renderLogin();
+    renderWelcome();
   }, 1200);
 }
 
