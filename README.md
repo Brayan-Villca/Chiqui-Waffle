@@ -43,8 +43,9 @@ La validación del navegador mejora la UX, pero el backend sigue siendo la autor
 
 ## Estructura importante
 
-- `assets/logo-chiqui-waffles.png`: logo oficial usado en pantallas amplias.
-- `assets/mascot-waffle.png`: mascota usada cuando el logo debe mostrarse en tamaño reducido.
+- `assets/productos-webp/`: logo, mascota, QR y fotografías de productos en WebP para reducir peso de descarga.
+- `assets/logo-chiqui-waffles.png`: logo fuente original conservado para referencia.
+- `assets/mascot-waffle.png`: mascota fuente original conservada para referencia.
 - `tipografia/Monoround.otf`: tipografía secundaria para textos y controles.
 - `tipografia/candelis-demo/Candelis DEMO.ttf`: tipografía principal para títulos y marca.
 - `icons/`: iconos de instalación de la PWA.
