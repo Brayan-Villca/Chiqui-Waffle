@@ -95,6 +95,30 @@ function removeFromCart(productId) {
   saveCart(getCart().filter((item) => item.id !== productId));
 }
 
+function updateCatalogCartUI(productId = '', message = 'Producto agregado al carrito.') {
+  const cart = getCart();
+  document.querySelectorAll('.cart-count').forEach((element) => {
+    element.textContent = cartCount(cart);
+    element.classList.remove('bump');
+    void element.offsetWidth;
+    element.classList.add('bump');
+  });
+  const drawerCount = document.querySelector('#drawer-cart-count');
+  if (drawerCount) drawerCount.textContent = `${cartCount(cart)} producto(s)`;
+  setStatus('#catalog-status', message);
+  const button = document.querySelector(`.product-card[data-product-id="${productId}"] .small-button`);
+  if (!button) return;
+  const originalLabel = button.dataset.originalLabel || button.textContent;
+  button.dataset.originalLabel = originalLabel;
+  button.textContent = 'Agregado ✓';
+  button.classList.add('is-added');
+  window.clearTimeout(Number(button.dataset.resetTimer));
+  button.dataset.resetTimer = String(window.setTimeout(() => {
+    button.textContent = originalLabel;
+    button.classList.remove('is-added');
+  }, 1400));
+}
+
 function renderSplash() {
   app.innerHTML = frame(`
     <span class="decor one" aria-hidden="true"></span><span class="decor two" aria-hidden="true"></span>
@@ -183,8 +207,10 @@ function renderGuestHome(authenticated = false, notice = '') {
     <div class="drawer-backdrop" data-action="close-menu" aria-hidden="true"></div>
     <aside class="side-drawer" id="side-drawer" aria-label="Menú lateral" aria-hidden="true">
       <div class="drawer-header"><div><p class="eyebrow">CHIQUI WAFFLES</p><h2>Menú</h2></div><button class="drawer-close" type="button" data-action="close-menu" aria-label="Cerrar menú">×</button></div>
-      <nav class="drawer-nav"><button class="drawer-item active" type="button" data-action="profile">${icon('◉', 'drawer-icon')}<span><strong>Perfil</strong><small>Nombre, WhatsApp y correo</small></span><span aria-hidden="true">›</span></button><button class="drawer-item" type="button" data-action="cart">${icon('🛒', 'drawer-icon')}<span><strong>Carrito</strong><small>${cartCount(cart)} producto(s)</small></span><span aria-hidden="true">›</span></button></nav>
-      <p class="drawer-note">El correo se mantiene intacto porque identifica tu cuenta.</p>
+      <nav class="drawer-nav"><button class="drawer-item active" type="button" data-action="profile">${icon('◉', 'drawer-icon')}<span><strong>Perfil</strong><small>Nombre y WhatsApp</small></span><span aria-hidden="true">›</span></button><button class="drawer-item" type="button" data-action="cart">${icon('🛒', 'drawer-icon')}<span><strong>Carrito</strong><small id="drawer-cart-count">${cartCount(cart)} producto(s)</small></span><span aria-hidden="true">›</span></button></nav>
+      <a class="support-card" href="https://wa.me/59174342594" target="_blank" rel="noopener noreferrer" aria-label="Abrir soporte por WhatsApp">
+        <span class="support-icon" aria-hidden="true">◔</span><span><strong>¿Necesitas ayuda?</strong><small>Escríbenos por WhatsApp</small></span><span class="support-arrow" aria-hidden="true">↗</span>
+      </a>
     </aside>
   `, 'catalog-screen');
 }
@@ -424,7 +450,7 @@ app.addEventListener('click', async (event) => {
   if (action === 'close-menu') { document.querySelector('#side-drawer')?.classList.remove('open'); document.querySelector('.drawer-backdrop')?.classList.remove('open'); document.querySelector('#side-drawer')?.setAttribute('aria-hidden', 'true'); }
   if (action === 'profile') await renderProfile();
   if (action === 'cart') renderCart(await hasActiveSession());
-  if (action === 'add-product') { addToCart(target.dataset.productId); renderGuestHome(await hasActiveSession(), 'Producto agregado al carrito.'); }
+  if (action === 'add-product') { addToCart(target.dataset.productId); updateCatalogCartUI(target.dataset.productId); }
   if (action === 'increase-item') { changeCartQuantity(target.dataset.productId, 1); renderCart(await hasActiveSession()); }
   if (action === 'decrease-item') { changeCartQuantity(target.dataset.productId, -1); renderCart(await hasActiveSession()); }
   if (action === 'remove-item') { removeFromCart(target.dataset.productId); renderCart(await hasActiveSession()); }

@@ -147,6 +147,8 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px
 .header-actions { display: flex; align-items: center; gap: 8px; }
 .cart-button { position: relative; width: 44px; height: 44px; border: 1px solid var(--line); border-radius: 14px; background: var(--white); font-size: 1.15rem; }
 .cart-count { position: absolute; top: -7px; right: -7px; min-width: 20px; height: 20px; display: grid; place-items: center; border: 2px solid var(--cream); border-radius: 50%; color: var(--white); background: var(--orange); font-size: .65rem; font-weight: 900; }
+.cart-count.bump { animation: cart-bump 360ms ease-out; }
+.small-button.is-added { background: #2e7d32; }
 .guest-badge { border-radius: 999px; padding: 8px 12px; color: var(--brown); background: var(--yellow); font-size: .72rem; font-weight: 850; }
 .drawer-backdrop { position: absolute; z-index: 5; inset: 0; visibility: hidden; opacity: 0; background: rgba(45, 24, 4, .36); transition: opacity 180ms ease, visibility 180ms ease; }
 .drawer-backdrop.open { visibility: visible; opacity: 1; }
@@ -162,7 +164,11 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px
 .drawer-item strong, .drawer-item small { display: block; }
 .drawer-item small { margin-top: 4px; color: var(--muted); font-size: .72rem; }
 .drawer-icon { color: var(--brown); background: var(--white); border: 1px solid var(--line); }
-.drawer-note { margin-top: auto; padding-top: 24px; color: var(--muted); font-size: .75rem; line-height: 1.45; }
+.support-card { display: grid; grid-template-columns: 42px 1fr 20px; align-items: center; gap: 11px; margin-top: 24px; padding: 14px 12px; border: 1px solid rgba(37, 211, 102, .38); border-radius: 18px; color: var(--brown); background: linear-gradient(135deg, #effff4, #f8fff9); text-decoration: none; box-shadow: 0 8px 18px rgba(37, 211, 102, .1); }
+.support-card strong, .support-card small { display: block; }
+.support-card small { margin-top: 4px; color: var(--muted); font-size: .7rem; }
+.support-icon { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 50%; color: var(--white); background: #25d366; font-size: 1.35rem; font-weight: 900; }
+.support-arrow { color: #159447; font-size: 1.2rem; font-weight: 900; }
 .profile-screen { overflow-y: auto; }
 .profile-heading { margin-top: 18px; text-align: center; }
 .profile-heading h1 { margin: 0; font-size: 2rem; letter-spacing: -.05em; }
@@ -272,6 +278,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px
 
 @keyframes screen-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes load { from { transform: translateX(-30px); } to { transform: translateX(90px); } }
+@keyframes cart-bump { 0% { transform: scale(1); } 45% { transform: scale(1.28); } 100% { transform: scale(1); } }
 
 @media (max-width: 480px) {
   .app-shell { padding: 0; }
