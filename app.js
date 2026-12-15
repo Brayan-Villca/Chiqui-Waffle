@@ -27,20 +27,20 @@ const INTRO_SLIDES = [
     eyebrow: 'LO QUE NOS MUEVE',
     title: 'Misión',
     text: 'Crear momentos divertidos y especiales a través de waffles deliciosos, hechos con dedicación. Queremos ofrecer productos accesibles y una experiencia cercana, alegre y auténtica.',
-    background: './assets/productos-webp/chiqui-waffle-mision.webp',
+    background: '/assets/productos-webp/chiqui-waffle-mision.webp',
   },
   {
     eyebrow: 'HACIA DÓNDE VAMOS',
     title: 'Visión',
     text: 'Ser una marca juvenil reconocida por su autenticidad y estilo único, demostrando que un sueño pequeño puede convertirse, con esfuerzo y constancia, en algo grande y memorable.',
-    background: './assets/productos-webp/chiqui-waffle-vision.webp',
+    background: '/assets/productos-webp/chiqui-waffle-vision.webp',
   },
   {
     eyebrow: 'NUESTRA ESENCIA',
     title: 'Valores',
     text: 'Somos una marca juvenil, cercana, divertida, emprendedora y auténtica. Trabajamos con esfuerzo, responsabilidad, compromiso, constancia y calidad en cada detalle.',
     tags: ['Juvenil', 'Cercana', 'Divertida', 'Emprendedora', 'Auténtica'],
-    background: './assets/productos-webp/chiqui-waffle-valores.webp',
+    background: '/assets/productos-webp/chiqui-waffle-valores.webp',
   },
 ];
 const PRODUCTS = [
