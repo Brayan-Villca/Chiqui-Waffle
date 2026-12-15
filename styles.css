@@ -217,6 +217,18 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px
 .whatsapp-reminder-card input:focus { border-color: #25d366; outline-color: rgba(37, 211, 102, .35); }
 .whatsapp-reminder-card .form-status { margin: 8px 0; color: #b42318; font-size: .74rem; }
 .whatsapp-reminder-card .primary-button { margin-top: 4px; background: #25d366; box-shadow: 0 8px 0 rgba(37, 211, 102, .18); }
+.email-verification-modal { position: absolute; z-index: 31; inset: 0; display: grid; place-items: center; padding: 22px; }
+.email-verification-backdrop { position: absolute; inset: 0; background: rgba(45, 24, 4, .52); }
+.email-verification-card { position: relative; z-index: 1; width: min(100%, 330px); overflow: hidden; padding: 28px 22px 20px; border: 1px solid rgba(246, 162, 19, .25); border-radius: 26px; color: var(--brown); background: linear-gradient(145deg, var(--white), #fff7e6); box-shadow: 0 18px 44px rgba(45, 24, 4, .22); animation: modal-up 220ms ease-out; text-align: center; }
+.email-verification-card::before { content: ""; position: absolute; inset: 0 0 auto; height: 5px; background: linear-gradient(90deg, var(--yellow), var(--orange)); }
+.email-verification-icon { width: 56px; height: 56px; display: grid; place-items: center; margin: 0 auto 14px; border: 4px solid #fff2c9; border-radius: 50%; color: var(--brown); background: var(--yellow); box-shadow: 0 6px 14px rgba(246, 162, 19, .2); }
+.email-verification-icon .ui-icon { width: 28px; height: 28px; }
+.email-verification-card .eyebrow { margin-bottom: 5px; color: #b36b00; font-size: .58rem; }
+.email-verification-card h2 { margin: 0; font-family: 'Candelis', Georgia, cursive; font-size: 2rem; font-weight: 400; line-height: 1; }
+.email-verification-card > p:not(.eyebrow):not(.verification-help) { margin: 14px 0 4px; color: var(--muted); font-size: .82rem; }
+.verification-email { display: block; overflow-wrap: anywhere; color: var(--brown); font-size: .88rem; }
+.verification-help { margin: 14px 0 18px; color: var(--muted); font-size: .8rem; line-height: 1.45; }
+.email-verification-card .primary-button { margin-top: 2px; }
 .whatsapp-reminder-card .text-button { display: block; margin: 8px auto 0; }
 .drawer-footer { display: grid; grid-template-columns: 34px 1fr; align-items: center; gap: 10px; margin-top: auto; padding-top: 22px; border-top: 1px solid var(--line); }
 .drawer-footer strong, .drawer-footer small { display: block; }
