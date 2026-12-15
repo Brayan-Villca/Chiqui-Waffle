@@ -63,6 +63,10 @@ La tabla inicial `public.profiles` ya fue creada en Supabase con RLS y política
 
 El teléfono es requerido para entregas y soporte. Si el usuario entra con Google o Facebook sin teléfono, debe pasar por una pantalla de completar perfil antes de pedir.
 
+## Pago de prueba
+
+El checkout usa el QR estático BCP ubicado en `public/assets/qr-bcp.jpeg`. El usuario ve el total, escanea el QR y sube una imagen o PDF del comprobante. Supabase guarda el pedido en `orders`, sus productos en `order_items` y el comprobante privado en el bucket `payment-receipts`, con estado `pending_review` para revisión manual.
+
 ## Seguridad
 
 La validación actual es solo UX/UI. Antes de producción:

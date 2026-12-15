@@ -204,6 +204,61 @@ function renderCart(authenticated = false) {
   `, 'catalog-screen cart-screen');
 }
 
+function renderPayment(authenticated = false) {
+  const details = cartDetails();
+  if (!details.length) return renderCart(authenticated);
+  const total = cartTotal();
+  const summary = details.map(({ product, quantity }) => `<li><span>${quantity} × ${escapeHtml(product.name)}</span><strong>${formatPrice(product.price * quantity)}</strong></li>`).join('');
+  app.innerHTML = frame(`
+    <button class="back-button" type="button" data-action="back-cart">‹&nbsp; Volver al carrito</button>
+    <div class="payment-heading"><p class="eyebrow">PASO 2 DE 2</p><h1>Paga por QR</h1><p>Escanea el QR del BCP con tu aplicación bancaria y paga el monto exacto.</p></div>
+    <div class="payment-card"><div class="payment-amount"><span>Total a pagar</span><strong>${formatPrice(total)}</strong></div><div class="qr-frame"><img src="./assets/qr-bcp.jpeg" alt="Código QR estático de Chiqui Waffles para realizar el pago" /></div><p class="qr-help">Después de pagar, guarda la captura o comprobante de la transferencia.</p></div>
+    <ul class="payment-summary">${summary}</ul>
+    <form class="receipt-form" id="receipt-form" novalidate><label class="upload-box" for="receipt-file"><span class="upload-icon" aria-hidden="true">↑</span><strong>Subir comprobante</strong><small>JPG, PNG, WEBP o PDF · máximo 5 MB</small><input id="receipt-file" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" capture="environment" required /></label><p class="selected-file" id="selected-file" aria-live="polite">Todavía no seleccionaste un archivo.</p><p class="form-status" id="receipt-status" role="status" aria-live="polite"></p><button class="primary-button form-submit" type="submit">Enviar comprobante</button></form>
+    <p class="payment-note">Tu pedido quedará pendiente de revisión hasta que confirmemos el pago en la cuenta del negocio.</p>
+  `, 'catalog-screen payment-screen');
+  const fileInput = document.querySelector('#receipt-file');
+  fileInput.addEventListener('change', () => {
+    const file = fileInput.files?.[0];
+    setStatus('#selected-file', file ? `Archivo seleccionado: ${file.name}` : 'Todavía no seleccionaste un archivo.');
+  });
+}
+
+function renderPaymentSuccess(orderId) {
+  app.innerHTML = frame(`
+    <div class="success-state"><div class="success-icon" aria-hidden="true">✓</div><p class="eyebrow">COMPROBANTE RECIBIDO</p><h1>Gracias por tu pedido</h1><p>Guardamos tu comprobante. Revisaremos el pago y te avisaremos cuando el pedido quede confirmado.</p><div class="order-reference"><span>Referencia</span><strong>${escapeHtml(orderId.slice(0, 8).toUpperCase())}</strong></div><button class="primary-button" type="button" data-action="back-catalog">Volver al menú</button></div>
+  `, 'success-screen');
+}
+
+async function handleReceiptUpload(form) {
+  const status = form.querySelector('#receipt-status');
+  const file = form.querySelector('#receipt-file').files?.[0];
+  if (!file) { status.textContent = 'Selecciona el comprobante antes de continuar.'; return; }
+  const allowedTypes = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'];
+  if (!allowedTypes.includes(file.type)) { status.textContent = 'El archivo debe ser JPG, PNG, WEBP o PDF.'; return; }
+  if (file.size > 5 * 1024 * 1024) { status.textContent = 'El comprobante no puede superar 5 MB.'; return; }
+  const { data: sessionData } = await supabase.auth.getSession();
+  const user = sessionData.session?.user;
+  const cart = getCart();
+  if (!user) { status.textContent = 'Tu sesión expiró. Inicia sesión nuevamente.'; return; }
+  if (!cart.length) { status.textContent = 'Tu carrito está vacío.'; return; }
+  status.textContent = 'Guardando pedido y comprobante...';
+  const subtotal = cartTotal(cart);
+  const { data: order, error: orderError } = await supabase.from('orders').insert({ user_id: user.id, subtotal, total: subtotal, status: 'pending', payment_status: 'pending_review' }).select('id').single();
+  if (orderError || !order) { status.textContent = 'No se pudo crear el pedido. Intenta nuevamente.'; return; }
+  const items = cartDetails(cart).map(({ product, quantity }) => ({ order_id: order.id, product_id: product.id, product_name: product.name, quantity, unit_price: product.price, total: product.price * quantity }));
+  const { error: itemsError } = await supabase.from('order_items').insert(items);
+  if (itemsError) { status.textContent = 'No se pudieron guardar los productos del pedido.'; return; }
+  const extension = (file.name.split('.').pop() || 'bin').toLowerCase().replace(/[^a-z0-9]/g, '');
+  const storagePath = `${user.id}/${order.id}.${extension}`;
+  const { error: uploadError } = await supabase.storage.from('payment-receipts').upload(storagePath, file, { contentType: file.type, upsert: false });
+  if (uploadError) { status.textContent = 'No se pudo subir el comprobante. Intenta nuevamente.'; return; }
+  const { error: receiptError } = await supabase.from('payment_receipts').insert({ order_id: order.id, user_id: user.id, amount: subtotal, storage_path: storagePath, status: 'pending_review' });
+  if (receiptError) { status.textContent = 'El archivo subió, pero no se pudo registrar el comprobante.'; return; }
+  saveCart([]);
+  renderPaymentSuccess(order.id);
+}
+
 async function renderProfile() {
   if (!supabase) return renderAuthChoice();
   const { data: sessionData } = await supabase.auth.getSession();
@@ -319,6 +374,7 @@ app.addEventListener('click', async (event) => {
   if (action === 'back') renderWelcome();
   if (action === 'back-auth') renderAuthChoice();
   if (action === 'back-catalog') renderGuestHome(await hasActiveSession());
+  if (action === 'back-cart') renderCart(await hasActiveSession());
   if (action === 'create-account') renderCreateAccount();
   if (action === 'login') renderLogin();
   if (action === 'facebook-login') await handleFacebookLogin();
@@ -333,7 +389,7 @@ app.addEventListener('click', async (event) => {
   if (action === 'remove-item') { removeFromCart(target.dataset.productId); renderCart(await hasActiveSession()); }
   if (action === 'checkout') {
     if (!await hasActiveSession()) setStatus('#cart-status', 'Para continuar con la compra necesitas iniciar sesión.');
-    else setStatus('#cart-status', 'El carrito está listo. La creación del pedido se añadirá en el siguiente paso.');
+    else renderPayment(true);
   }
   if (action === 'account') renderAuthChoice();
   if (action === 'require-auth') setStatus('#catalog-status', 'Para comprar necesitas iniciar sesión o crear una cuenta.');
@@ -349,7 +405,7 @@ app.addEventListener('keydown', async (event) => {
 });
 
 app.addEventListener('submit', async (event) => {
-  const signup = event.target.closest('#signup-form'); const login = event.target.closest('#login-form'); const profile = event.target.closest('#profile-form'); if (!signup && !login && !profile) return; event.preventDefault(); if (signup) await handleSignup(signup); if (login) await handleLogin(login); if (profile) await handleProfileSave(profile);
+  const signup = event.target.closest('#signup-form'); const login = event.target.closest('#login-form'); const profile = event.target.closest('#profile-form'); const receipt = event.target.closest('#receipt-form'); if (!signup && !login && !profile && !receipt) return; event.preventDefault(); if (signup) await handleSignup(signup); if (login) await handleLogin(login); if (profile) await handleProfileSave(profile); if (receipt) await handleReceiptUpload(receipt);
 });
 
 window.addEventListener('beforeinstallprompt', (event) => {
