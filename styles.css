@@ -189,6 +189,21 @@ button:focus-visible, input:focus-visible { outline: 3px solid #0b57d0; outline-
 .upload-icon { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 50%; color: var(--white); background: var(--brown); font-size: 1.3rem; font-weight: 900; }
 .selected-file { min-height: 1.2em; margin: 0; color: var(--muted); font-size: .72rem; text-align: center; overflow-wrap: anywhere; }
 .payment-note { margin: 16px 0 0; color: var(--muted); font-size: .72rem; line-height: 1.4; text-align: center; }
+.delivery-screen { overflow-y: auto; }
+.delivery-heading { margin-top: 22px; }
+.delivery-heading h1 { margin: 0; font-size: 2rem; letter-spacing: -.05em; }
+.delivery-heading p:last-child { margin: 10px 0 0; color: var(--muted); font-size: .84rem; line-height: 1.4; }
+.location-card { display: grid; grid-template-columns: 40px 1fr; align-items: center; gap: 12px; margin-top: 24px; padding: 14px; border-radius: 18px; background: var(--cream); }
+.location-card strong, .location-card p { grid-column: 2; }
+.location-card p { margin: 3px 0 0; color: var(--muted); font-size: .72rem; }
+.location-icon { grid-row: span 2; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; color: var(--white); background: var(--orange); font-size: 1.5rem; }
+.compact-button { grid-column: 1 / -1; min-height: 44px; border-color: var(--brown); }
+.delivery-form { display: grid; gap: 16px; margin-top: 22px; }
+.location-status { min-height: 1.2em; margin: 0; color: var(--muted); font-size: .74rem; line-height: 1.35; }
+.optional-label { color: var(--muted) !important; font-weight: 500; }
+.field-group textarea { width: 100%; resize: vertical; border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; color: var(--brown); background: var(--field); font: inherit; font-size: .95rem; }
+.field-group textarea::placeholder { color: rgba(111, 85, 59, .66); }
+
 .success-screen { justify-content: center; text-align: center; }
 .success-state { display: grid; justify-items: center; gap: 12px; }
 .success-icon { width: 70px; height: 70px; display: grid; place-items: center; border-radius: 50%; color: var(--white); background: #2e7d32; font-size: 2rem; font-weight: 900; }

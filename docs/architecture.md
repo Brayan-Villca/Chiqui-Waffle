@@ -65,7 +65,7 @@ El teléfono es requerido para entregas y soporte. Si el usuario entra con Googl
 
 ## Pago de prueba
 
-El checkout usa el QR estático BCP ubicado en `public/assets/qr-bcp.jpeg`. El usuario ve el total, escanea el QR y sube una imagen o PDF del comprobante. Supabase guarda el pedido en `orders`, sus productos en `order_items` y el comprobante privado en el bucket `payment-receipts`, con estado `pending_review` para revisión manual.
+El checkout usa el QR estático BCP ubicado en `public/assets/qr-bcp.jpeg`. El usuario ve el total, escanea el QR y sube una imagen o PDF del comprobante. Supabase guarda el pedido en `orders`, sus productos en `order_items` y el comprobante privado en el bucket `payment-receipts`, con estado `pending_review` para revisión manual. Después de enviar el comprobante, el usuario comparte la ubicación GPS o escribe la dirección y una referencia; esos datos quedan asociados al pedido.
 
 ## Seguridad
 

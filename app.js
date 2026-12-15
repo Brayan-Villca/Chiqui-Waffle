@@ -2,6 +2,7 @@ import { createClient } from '@supabase/supabase-js';
 
 const app = document.querySelector('#app');
 let deferredInstallPrompt = null;
+let pendingDeliveryCoordinates = null;
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
 const supabasePublishableKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
 const supabaseConfigured = Boolean(supabaseUrl && supabasePublishableKey);
@@ -224,9 +225,49 @@ function renderPayment(authenticated = false) {
   });
 }
 
+function renderDeliveryLocation(orderId) {
+  pendingDeliveryCoordinates = null;
+  app.innerHTML = frame(`
+    <div class="delivery-heading"><p class="eyebrow">ÚLTIMO PASO</p><h1>¿Dónde te entregamos?</h1><p>Comparte tu ubicación para que podamos coordinar la entrega de tu pedido.</p></div>
+    <div class="location-card"><div class="location-icon" aria-hidden="true">⌖</div><div><strong>Usar mi ubicación actual</strong><p>Solo la usaremos para este pedido.</p></div><button class="secondary-button compact-button" type="button" data-action="get-location">Permitir ubicación</button></div>
+    <form class="delivery-form" id="delivery-form" novalidate><div class="field-group"><label for="delivery-address">Dirección o zona <span aria-hidden="true">*</span></label><input id="delivery-address" type="text" autocomplete="street-address" placeholder="Ej. Sopocachi, calle 20" required minlength="5" /><small>Escribe una referencia para que el repartidor te encuentre.</small></div><div class="field-group"><label for="delivery-notes">Referencia adicional <span class="optional-label">(opcional)</span></label><textarea id="delivery-notes" rows="3" placeholder="Casa con puerta azul, cerca de..." maxlength="240"></textarea></div><p class="location-status" id="location-status" role="status" aria-live="polite">Aún no compartiste tu ubicación.</p><p class="form-status" id="delivery-status" role="status" aria-live="polite"></p><button class="primary-button form-submit" type="submit">Guardar ubicación</button></form>
+    <p class="payment-note">Tu comprobante ya fue recibido. La ubicación se asociará a la referencia ${escapeHtml(orderId.slice(0, 8).toUpperCase())}.</p>
+  `, 'catalog-screen delivery-screen');
+  document.querySelector('.delivery-screen').dataset.orderId = orderId;
+}
+
+function requestDeliveryLocation() {
+  if (!navigator.geolocation) { setStatus('#location-status', 'Tu navegador no permite obtener la ubicación. Puedes escribir la dirección manualmente.'); return; }
+  setStatus('#location-status', 'Solicitando ubicación...');
+  navigator.geolocation.getCurrentPosition((position) => {
+    pendingDeliveryCoordinates = { latitude: position.coords.latitude, longitude: position.coords.longitude };
+    setStatus('#location-status', 'Ubicación capturada correctamente. Añade una referencia y guarda.');
+  }, () => {
+    setStatus('#location-status', 'No pudimos acceder a tu ubicación. Puedes escribir la dirección manualmente.');
+  }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 });
+}
+
+async function handleDeliverySave(form) {
+  const status = form.querySelector('#delivery-status');
+  const address = form.querySelector('#delivery-address');
+  const notes = form.querySelector('#delivery-notes');
+  const orderId = document.querySelector('.delivery-screen')?.dataset?.orderId;
+  address.setCustomValidity(address.value.trim().length >= 5 ? '' : 'Escribe una dirección o zona válida.');
+  if (!form.reportValidity()) { status.textContent = 'Completa la dirección o zona de entrega.'; return; }
+  if (!orderId) { status.textContent = 'No encontramos la referencia del pedido.'; return; }
+  const { data: sessionData } = await supabase.auth.getSession();
+  const user = sessionData.session?.user;
+  if (!user) { status.textContent = 'Tu sesión expiró. Inicia sesión nuevamente.'; return; }
+  status.textContent = 'Guardando ubicación...';
+  const payload = { delivery_address: address.value.trim(), delivery_notes: notes.value.trim() || null, delivery_latitude: pendingDeliveryCoordinates?.latitude || null, delivery_longitude: pendingDeliveryCoordinates?.longitude || null, location_status: pendingDeliveryCoordinates ? 'provided' : 'manual' };
+  const { error } = await supabase.from('orders').update(payload).eq('id', orderId).eq('user_id', user.id);
+  if (error) { status.textContent = 'No se pudo guardar la ubicación. Intenta nuevamente.'; return; }
+  renderPaymentSuccess(orderId);
+}
+
 function renderPaymentSuccess(orderId) {
   app.innerHTML = frame(`
-    <div class="success-state"><div class="success-icon" aria-hidden="true">✓</div><p class="eyebrow">COMPROBANTE RECIBIDO</p><h1>Gracias por tu pedido</h1><p>Guardamos tu comprobante. Revisaremos el pago y te avisaremos cuando el pedido quede confirmado.</p><div class="order-reference"><span>Referencia</span><strong>${escapeHtml(orderId.slice(0, 8).toUpperCase())}</strong></div><button class="primary-button" type="button" data-action="back-catalog">Volver al menú</button></div>
+    <div class="success-state"><div class="success-icon" aria-hidden="true">✓</div><p class="eyebrow">PEDIDO RECIBIDO</p><h1>Todo listo</h1><p>Guardamos tu comprobante y la ubicación de entrega. Revisaremos el pago y te avisaremos cuando el pedido quede confirmado.</p><div class="order-reference"><span>Referencia</span><strong>${escapeHtml(orderId.slice(0, 8).toUpperCase())}</strong></div><button class="primary-button" type="button" data-action="back-catalog">Volver al menú</button></div>
   `, 'success-screen');
 }
 
@@ -256,7 +297,7 @@ async function handleReceiptUpload(form) {
   const { error: receiptError } = await supabase.from('payment_receipts').insert({ order_id: order.id, user_id: user.id, amount: subtotal, storage_path: storagePath, status: 'pending_review' });
   if (receiptError) { status.textContent = 'El archivo subió, pero no se pudo registrar el comprobante.'; return; }
   saveCart([]);
-  renderPaymentSuccess(order.id);
+  renderDeliveryLocation(order.id);
 }
 
 async function renderProfile() {
@@ -391,6 +432,7 @@ app.addEventListener('click', async (event) => {
     if (!await hasActiveSession()) setStatus('#cart-status', 'Para continuar con la compra necesitas iniciar sesión.');
     else renderPayment(true);
   }
+  if (action === 'get-location') requestDeliveryLocation();
   if (action === 'account') renderAuthChoice();
   if (action === 'require-auth') setStatus('#catalog-status', 'Para comprar necesitas iniciar sesión o crear una cuenta.');
   if (action === 'reset-password') await handleResetPassword();
@@ -405,7 +447,7 @@ app.addEventListener('keydown', async (event) => {
 });
 
 app.addEventListener('submit', async (event) => {
-  const signup = event.target.closest('#signup-form'); const login = event.target.closest('#login-form'); const profile = event.target.closest('#profile-form'); const receipt = event.target.closest('#receipt-form'); if (!signup && !login && !profile && !receipt) return; event.preventDefault(); if (signup) await handleSignup(signup); if (login) await handleLogin(login); if (profile) await handleProfileSave(profile); if (receipt) await handleReceiptUpload(receipt);
+  const signup = event.target.closest('#signup-form'); const login = event.target.closest('#login-form'); const profile = event.target.closest('#profile-form'); const receipt = event.target.closest('#receipt-form'); const delivery = event.target.closest('#delivery-form'); if (!signup && !login && !profile && !receipt && !delivery) return; event.preventDefault(); if (signup) await handleSignup(signup); if (login) await handleLogin(login); if (profile) await handleProfileSave(profile); if (receipt) await handleReceiptUpload(receipt); if (delivery) await handleDeliverySave(delivery);
 });
 
 window.addEventListener('beforeinstallprompt', (event) => {
