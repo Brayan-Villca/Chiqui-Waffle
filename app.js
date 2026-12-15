@@ -11,7 +11,9 @@ let productImageViewer = null;
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
 const supabasePublishableKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
 const supabaseConfigured = Boolean(supabaseUrl && supabasePublishableKey);
-const supabase = supabaseConfigured ? createClient(supabaseUrl, supabasePublishableKey) : null;
+const supabase = supabaseConfigured ? createClient(supabaseUrl, supabasePublishableKey, {
+  auth: { autoRefreshToken: true, persistSession: true, detectSessionInUrl: true, flowType: 'pkce' },
+}) : null;
 
 const suspiciousInputPattern = /(?:--|;|\/\*|\*\/|\b(?:select|insert|update|delete|drop|union|alter|create|truncate)\b)/i;
 const ascendingOrDescendingDigits = /(?:0123|1234|2345|3456|4567|5678|6789|9876|8765|7654|6543|5432|4321|3210)/;
@@ -170,13 +172,14 @@ function renderSplash() {
     <div class="loading-copy"><p>Preparando algo delicioso...</p><div class="progress" role="progressbar" aria-label="Cargando Chiqui Waffles"><span></span></div><small>Hecho con cariño, servido con alegría</small></div>
   `, 'splash');
   window.setTimeout(async () => {
-    if (!supabase) return renderWelcome();
+    if (!supabase) return renderLogin();
     const { data } = await supabase.auth.getSession();
     if (data.session) {
       await syncProfile(data.session.user);
       return renderGuestHome(true);
     }
-    renderWelcome();
+    sanitizeAuthUrl();
+    renderLogin();
   }, 1200);
 }
 
@@ -633,13 +636,41 @@ async function handleFacebookLogin() {
 async function handleLogout() {
   if (supabase) await supabase.auth.signOut();
   pendingDeliveryCoordinates = null;
-  renderWelcome();
+  renderSplash();
 }
 
 async function hasActiveSession() {
   if (!supabase) return false;
   const { data } = await supabase.auth.getSession();
   return Boolean(data.session);
+}
+
+function sanitizeAuthUrl() {
+  const url = new URL(window.location.href);
+  const authKeys = new Set(['access_token', 'refresh_token', 'expires_at', 'expires_in', 'token_type', 'type', 'code', 'token_hash', 'provider_token', 'provider_refresh_token', 'error', 'error_code', 'error_description']);
+  let changed = false;
+  for (const key of [...url.searchParams.keys()]) {
+    if (authKeys.has(key)) { url.searchParams.delete(key); changed = true; }
+  }
+  if (url.hash) {
+    const hashParams = new URLSearchParams(url.hash.slice(1));
+    for (const key of [...hashParams.keys()]) {
+      if (authKeys.has(key)) { changed = true; break; }
+    }
+    if (changed) url.hash = '';
+  }
+  if (changed) window.history.replaceState({}, document.title, `${url.pathname}${url.search}`);
+}
+
+async function bootstrapApp() {
+  if (!supabase) return renderSplash();
+  const { data } = await supabase.auth.getSession();
+  sanitizeAuthUrl();
+  if (data.session) {
+    await syncProfile(data.session.user);
+    return renderGuestHome(true);
+  }
+  renderSplash();
 }
 
 app.addEventListener('click', async (event) => {
@@ -702,4 +733,4 @@ window.addEventListener('beforeinstallprompt', (event) => {
 });
 
 if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(() => {}));
-renderSplash();
+bootstrapApp();
