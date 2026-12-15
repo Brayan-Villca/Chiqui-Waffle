@@ -234,7 +234,7 @@ function attachCarouselTouch() {
 function renderAuthChoice() {
   app.innerHTML = frame(`
     <button class="back-button" type="button" data-action="back">‹&nbsp; Volver</button>
-    <div class="auth-heading"><img class="brand-image compact-logo" src="./assets/productos-webp/mascot-waffle.webp" alt="Chiqui Waffle" /><h1>¿Cómo quieres<br />continuar?</h1><p>Crea una cuenta para comprar o entra como invitado para mirar el catálogo.</p></div>
+    <div class="auth-heading"><img class="brand-image auth-logo" src="./assets/productos-webp/logo-chiqui-waffles.webp" alt="Chiqui Waffle" /><h1>¿Cómo quieres<br />continuar?</h1><p>Crea una cuenta para comprar o entra como invitado para mirar el catálogo.</p></div>
     <div class="choice-stack">
       <button class="choice primary" type="button" data-action="create-account"><span class="provider-icon" aria-hidden="true">+</span><span><span class="choice-title">Crear una cuenta</span><span class="choice-subtitle">Regístrate con tu correo electrónico</span></span><span class="choice-arrow" aria-hidden="true">›</span></button>
       <button class="choice" type="button" data-action="login">${icon('↪', 'login-icon')}<span><span class="choice-title">Iniciar sesión</span><span class="choice-subtitle">Usa tu correo y contraseña</span></span><span class="choice-arrow" aria-hidden="true">›</span></button>
@@ -249,7 +249,7 @@ function renderAuthChoice() {
 function renderCreateAccount() {
   app.innerHTML = frame(`
     <button class="back-button" type="button" data-action="back-auth">‹&nbsp; Volver</button>
-    <div class="auth-heading form-heading"><img class="brand-image compact-logo" src="./assets/productos-webp/mascot-waffle.webp" alt="Chiqui Waffle" /><h1>Crear una cuenta</h1><p>Completa tus datos para comprar y coordinar la entrega por WhatsApp.</p></div>
+    <div class="auth-heading form-heading"><img class="brand-image auth-logo" src="./assets/productos-webp/logo-chiqui-waffles.webp" alt="Chiqui Waffle" /><h1>Crear una cuenta</h1><p>Completa tus datos para comprar y coordinar la entrega por WhatsApp.</p></div>
     <form class="signup-form" id="signup-form" novalidate aria-labelledby="signup-title">
       <h2 id="signup-title" class="sr-only">Datos de la cuenta</h2>
       <div class="field-group"><label for="full-name">Nombre completo <span aria-hidden="true">*</span></label><input id="full-name" name="fullName" type="text" autocomplete="name" placeholder="Ej. Ana Pérez" required minlength="2" enterkeyhint="next" /><small>Usaremos tu nombre para identificar tu pedido.</small></div>
@@ -266,7 +266,7 @@ function renderCreateAccount() {
 function renderLogin() {
   app.innerHTML = frame(`
     <button class="back-button" type="button" data-action="back-auth">‹&nbsp; Volver</button>
-    <div class="auth-heading form-heading"><img class="brand-image compact-logo" src="./assets/productos-webp/mascot-waffle.webp" alt="Chiqui Waffle" /><h1>Iniciar sesión</h1><p>Entra para continuar con tus compras y pedidos.</p></div>
+    <div class="auth-heading form-heading"><img class="brand-image auth-logo" src="./assets/productos-webp/logo-chiqui-waffles.webp" alt="Chiqui Waffle" /><h1>Iniciar sesión</h1><p>Entra para continuar con tus compras y pedidos.</p></div>
     <form class="signup-form" id="login-form" novalidate>
       <div class="field-group"><label for="login-email">Correo electrónico <span aria-hidden="true">*</span></label><input id="login-email" type="email" autocomplete="email" placeholder="tu@correo.com" required /></div>
       <div class="field-group"><label for="login-password">Contraseña <span aria-hidden="true">*</span></label><input id="login-password" type="password" autocomplete="current-password" placeholder="Tu contraseña" required minlength="8" /></div>

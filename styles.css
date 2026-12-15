@@ -84,9 +84,10 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px
 
 .brand-lockup { display: grid; justify-items: center; gap: 7px; }
 .brand-image { display: block; object-fit: contain; mix-blend-mode: multiply; }
-.splash-logo { width: 184px; height: 242px; }
-.welcome-logo { width: 96px; height: 126px; }
+.splash-logo { width: 220px; height: 290px; }
+.welcome-logo { width: 132px; height: 174px; }
 .compact-logo { width: 76px; height: 100px; margin-inline: auto; }
+.auth-logo { width: 128px; height: 168px; margin: 0 auto 8px; }
 .brand-name { margin: 16px 0 0; font-size: clamp(2.35rem, 12vw, 3rem); line-height: .98; letter-spacing: -.05em; font-weight: 850; }
 .brand-subtitle { margin: 0; color: var(--orange); font-size: 1rem; font-weight: 800; letter-spacing: .2em; }
 
@@ -176,7 +177,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px
 .drawer-header { display: flex; align-items: flex-start; justify-content: space-between; padding-bottom: 22px; border-bottom: 1px solid var(--line); }
 .drawer-header .eyebrow { margin-bottom: 6px; font-size: .62rem; letter-spacing: .1em; }
 .drawer-header h2 { margin: 0; font-size: 1.65rem; }
-.drawer-close { width: 40px; height: 40px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; color: var(--brown); background: var(--cream); font-size: 1.7rem; line-height: 1; }
+.drawer-close { width: 40px; height: 40px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; color: var(--brown); background: var(--cream); font-family: Arial, sans-serif; font-size: 1.55rem; font-weight: 400; line-height: 1; text-align: center; }
 .drawer-nav { display: grid; gap: 10px; padding-top: 20px; }
 .drawer-item { width: 100%; display: grid; grid-template-columns: 38px 1fr 18px; align-items: center; gap: 12px; border: 0; border-radius: 16px; padding: 14px 12px; color: var(--brown); background: transparent; text-align: left; }
 .drawer-item.active { background: var(--yellow); }
@@ -219,7 +220,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px
 .product-modal { position: absolute; z-index: 20; inset: 0; display: grid; align-items: end; }
 .product-modal-backdrop { position: absolute; inset: 0; background: rgba(45, 24, 4, .52); }
 .product-modal-card { position: relative; z-index: 1; max-height: 92%; overflow-y: auto; border-radius: 28px 28px 0 0; background: var(--white); box-shadow: 0 -16px 40px rgba(45, 24, 4, .2); animation: modal-up 220ms ease-out; }
-.product-modal-close { position: absolute; z-index: 2; top: 12px; right: 12px; width: 42px; height: 42px; display: grid; place-items: center; padding: 0; border: 1px solid rgba(45, 24, 4, .12); border-radius: 50%; color: var(--brown); background: rgba(255, 253, 248, .9); font-size: 1.7rem; line-height: 1; }
+.product-modal-close { position: absolute; z-index: 2; top: 12px; right: 12px; width: 42px; height: 42px; display: grid; place-items: center; padding: 0; border: 1px solid rgba(45, 24, 4, .12); border-radius: 50%; color: var(--brown); background: rgba(255, 253, 248, .9); font-family: Arial, sans-serif; font-size: 1.55rem; font-weight: 400; line-height: 1; text-align: center; }
 .product-image-stage { position: relative; height: 250px; overflow: hidden; background: var(--yellow); touch-action: none; cursor: grab; }
 .product-image-stage:active { cursor: grabbing; }
 .product-modal-image { display: block; width: 100%; height: 100%; object-fit: contain; transform-origin: center; transition: transform 120ms ease-out; user-select: none; }
