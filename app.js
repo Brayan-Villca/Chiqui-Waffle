@@ -3,7 +3,6 @@ import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 
 const app = document.querySelector('#app');
-let deferredInstallPrompt = null;
 let pendingDeliveryCoordinates = null;
 let deliveryMap = null;
 let deliveryMarker = null;
@@ -725,11 +724,6 @@ app.addEventListener('keydown', async (event) => {
 
 app.addEventListener('submit', async (event) => {
   const signup = event.target.closest('#signup-form'); const login = event.target.closest('#login-form'); const profile = event.target.closest('#profile-form'); const receipt = event.target.closest('#receipt-form'); const delivery = event.target.closest('#delivery-form'); if (!signup && !login && !profile && !receipt && !delivery) return; event.preventDefault(); if (signup) await handleSignup(signup); if (login) await handleLogin(login); if (profile) await handleProfileSave(profile); if (receipt) await handleReceiptUpload(receipt); if (delivery) await handleDeliverySave(delivery);
-});
-
-window.addEventListener('beforeinstallprompt', (event) => {
-  event.preventDefault(); deferredInstallPrompt = event; const install = document.createElement('button'); install.className = 'install-button'; install.type = 'button'; install.textContent = 'Instalar app';
-  install.addEventListener('click', async () => { install.remove(); deferredInstallPrompt.prompt(); await deferredInstallPrompt.userChoice; deferredInstallPrompt = null; }); document.body.append(install); install.style.display = 'block';
 });
 
 if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(() => {}));
