@@ -55,8 +55,13 @@ const ICON_PATHS = {
   close: '<path d="m6 6 12 12M18 6 6 18"/>', plus: '<path d="M12 5v14M5 12h14"/>',
   login: '<path d="M10 17l5-5-5-5M15 12H3M21 19V5a2 2 0 0 0-2-2h-6"/>',
   user: '<circle cx="12" cy="8" r="3.5"/><path d="M5 21a7 7 0 0 1 14 0"/>',
+  phone: '<path d="M6.6 3.5 9 3l2 4-1.8 1.8a14 14 0 0 0 5.9 5.9L17 13l4 2-.5 2.4a2 2 0 0 1-2.2 1.6A16.5 16.5 0 0 1 5 5.7 2 2 0 0 1 6.6 3.5Z"/>',
+  whatsapp: '<path d="M20.5 11.6a8.5 8.5 0 0 1-12.6 7.3L4 20l1.2-3.9a8.5 8.5 0 1 1 15.3-4.5Z"/><path d="M8.5 8.2c.2-.4.5-.4.8-.4h.5c.2 0 .4.1.5.4l.7 1.6c.1.2.1.4 0 .6l-.5.7c-.1.2-.2.3 0 .5.4.7 1 1.3 1.7 1.7.2.1.3.1.5 0l.7-.5c.2-.1.4-.1.6 0l1.6.7c.2.1.3.3.3.5v.5c0 .3 0 .6-.4.8-.4.2-1.2.4-2.1.1-1.1-.4-2.1-1.1-3-2s-1.6-1.9-2-3c-.3-.9-.1-1.7.1-2.2Z"/>',
   arrowRight: '<path d="M5 12h14M13 6l6 6-6 6"/>', arrowLeft: '<path d="M19 12H5M11 18l-6-6 6-6"/>',
   chevronRight: '<path d="m9 18 6-6-6-6"/>', minus: '<path d="M5 12h14"/>', check: '<path d="m5 12 4 4L19 6"/>',
+  facebook: '<path d="M14 21v-5h3l1-4h-4V9c0-.8.3-1 1-1h3V4h-3c-3.3 0-5 1.9-5 5v3H7v4h3v5"/>',
+  instagram: '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".8" fill="currentColor" stroke="none"/>',
+  tiktok: '<path d="M14 4v10.2a4.2 4.2 0 1 1-3.2-4.1v3.2a1.4 1.4 0 1 0 1.4 1.4V4h3.2c.3 1.6 1.3 2.7 2.8 3.2v3.1A7 7 0 0 1 14 8.8"/>',
 };
 const svgIcon = (name, className = '') => `<svg class="ui-icon ${className}" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${ICON_PATHS[name] || ''}</svg>`;
 const icon = (name, className = '') => `<span class="provider-icon ${className}" aria-hidden="true">${svgIcon(name)}</span>`;
@@ -175,7 +180,9 @@ function renderSplash() {
     const { data } = await supabase.auth.getSession();
     if (data.session) {
       await syncProfile(data.session.user);
-      return renderGuestHome(true);
+      renderGuestHome(true);
+      await maybePromptForWhatsapp(data.session.user);
+      return;
     }
     sanitizeAuthUrl();
     renderWelcome();
@@ -308,9 +315,37 @@ function renderGuestHome(authenticated = false, notice = '') {
       <a class="support-card" href="https://wa.me/59174342594" target="_blank" rel="noopener noreferrer" aria-label="Abrir soporte por WhatsApp">
         <span class="support-logo-wrap" aria-hidden="true"><img src="./assets/productos-webp/mascot-waffle.webp" alt="" /></span><span><strong>¿Necesitas ayuda?</strong><small>Escríbenos por WhatsApp</small></span><span class="support-arrow" aria-hidden="true">${svgIcon('arrowRight')}</span>
       </a>
+      <div class="social-section"><p class="social-label">SÍGUENOS</p><div class="social-links"><a class="social-link facebook-social" href="https://www.facebook.com/profile.php?id=61596058134934" target="_blank" rel="noopener noreferrer" aria-label="Abrir Facebook de Chiqui Waffle">${svgIcon('facebook')}</a><a class="social-link instagram-social" href="https://www.instagram.com/chiqui.waffle.26?evlk=bG42Z251ZGM4ZnEw" target="_blank" rel="noopener noreferrer" aria-label="Abrir Instagram de Chiqui Waffle">${svgIcon('instagram')}</a><a class="social-link tiktok-social" href="https://www.tiktok.com/@chiquiwaffle26?is_from_webapp=1&sender_device=pc" target="_blank" rel="noopener noreferrer" aria-label="Abrir TikTok de Chiqui Waffle">${svgIcon('tiktok')}</a></div></div>
       <div class="drawer-footer"><span class="drawer-session-icon" aria-hidden="true">${authenticated ? svgIcon('check') : svgIcon('user')}</span><span><strong>${authenticated ? 'Sesión iniciada' : 'Modo invitado'}</strong><small>${authenticated ? 'Puedes realizar tu compra' : 'Explora el catálogo'}</small></span></div>
     </aside>
   `, 'catalog-screen');
+}
+
+async function maybePromptForWhatsapp(user) {
+  if (!supabase || !user || sessionStorage.getItem('whatsappReminderDismissed') === '1') return;
+  const { data: profile } = await supabase.from('profiles').select('whatsapp').eq('id', user.id).maybeSingle();
+  if (profile?.whatsapp) return;
+  renderWhatsappReminderModal();
+}
+
+function renderWhatsappReminderModal(preview = false) {
+  document.querySelector('#whatsapp-reminder-modal')?.remove();
+  document.querySelector('.phone')?.insertAdjacentHTML('beforeend', `<div class="whatsapp-reminder-modal" id="whatsapp-reminder-modal" data-preview="${preview ? 'true' : 'false'}" role="dialog" aria-modal="true" aria-labelledby="whatsapp-reminder-title"><div class="whatsapp-reminder-backdrop"></div><section class="whatsapp-reminder-card"><div class="whatsapp-reminder-heading"><div class="whatsapp-reminder-icon">${svgIcon('whatsapp')}</div><div><p class="eyebrow">COORDINEMOS TU ENTREGA</p><h2 id="whatsapp-reminder-title">Agrega tu WhatsApp</h2></div></div><p>Lo usaremos para hacer seguimiento de tu pedido y coordinar el envío contigo.</p><label for="whatsapp-reminder-input">Número de WhatsApp</label><input id="whatsapp-reminder-input" type="tel" inputmode="tel" autocomplete="tel" placeholder="+591 700 00000" /><p class="form-status" id="whatsapp-reminder-status" role="status" aria-live="polite"></p><button class="primary-button" type="button" data-action="save-whatsapp-reminder">Guardar número</button><button class="text-button" type="button" data-action="dismiss-whatsapp-reminder">Recordar más tarde</button></section></div>`);
+}
+
+async function saveWhatsappReminder() {
+  const input = document.querySelector('#whatsapp-reminder-input');
+  const status = document.querySelector('#whatsapp-reminder-status');
+  const phone = normalizePhone(input?.value || '');
+  if (!boliviaPhonePattern.test(phone)) { if (status) status.textContent = 'Ingresa un número boliviano válido.'; return; }
+  if (document.querySelector('#whatsapp-reminder-modal')?.dataset.preview === 'true') { document.querySelector('#whatsapp-reminder-modal')?.remove(); return; }
+  const { data } = await supabase.auth.getSession();
+  if (!data.session?.user) { if (status) status.textContent = 'Tu sesión expiró. Inicia sesión nuevamente.'; return; }
+  if (status) status.textContent = 'Guardando...';
+  const { error } = await supabase.from('profiles').update({ whatsapp: phone, updated_at: new Date().toISOString() }).eq('id', data.session.user.id);
+  if (error) { if (status) status.textContent = 'No se pudo guardar. Intenta nuevamente.'; return; }
+  sessionStorage.removeItem('whatsappReminderDismissed');
+  document.querySelector('#whatsapp-reminder-modal')?.remove();
 }
 
 function renderProductModal(productId) {
@@ -608,7 +643,7 @@ async function handleLogin(form) {
   status.textContent = 'Iniciando sesión...'; const email = form.querySelector('#login-email').value.trim().toLowerCase(); const password = form.querySelector('#login-password').value;
   const { data, error } = await supabase.auth.signInWithPassword({ email, password });
   if (error) { status.textContent = error.message.includes('Email not confirmed') ? 'Primero confirma tu correo electrónico.' : 'Correo o contraseña incorrectos.'; return; }
-  await syncProfile(data.user); renderGuestHome(true);
+  await syncProfile(data.user); renderGuestHome(true); await maybePromptForWhatsapp(data.user);
 }
 
 async function handleResetPassword() {
@@ -662,6 +697,12 @@ function sanitizeAuthUrl() {
 }
 
 async function bootstrapApp() {
+  const localWhatsappPreview = ['localhost', '127.0.0.1'].includes(window.location.hostname) && new URLSearchParams(window.location.search).get('test-whatsapp-reminder') === '1';
+  if (localWhatsappPreview) {
+    renderSplash();
+    window.setTimeout(() => { renderGuestHome(false); renderWhatsappReminderModal(true); }, 1300);
+    return;
+  }
   if (!supabase) return renderSplash();
   const { data } = await supabase.auth.getSession();
   sanitizeAuthUrl();
@@ -693,6 +734,8 @@ app.addEventListener('click', async (event) => {
   if (action === 'profile') await renderProfile();
   if (action === 'cart') renderCart(await hasActiveSession());
   if (action === 'logout') await handleLogout();
+  if (action === 'save-whatsapp-reminder') await saveWhatsappReminder();
+  if (action === 'dismiss-whatsapp-reminder') { sessionStorage.setItem('whatsappReminderDismissed', '1'); document.querySelector('#whatsapp-reminder-modal')?.remove(); }
   if (action === 'view-product') renderProductModal(target.dataset.productId);
   if (action === 'close-product') closeProductModal();
   if (action === 'zoom-in') changeProductZoom(.25);
