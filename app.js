@@ -48,7 +48,17 @@ const PRODUCTS = [
   { id: 'frutal', name: 'Waffle frutal', description: 'Frutilla, banana y crema.', price: 25, image: './assets/productos-webp/waffle-frutal.webp', ingredients: ['Harina de trigo', 'Frutilla, plátano, kiwi y arándanos', 'Crema chantilly', 'Miel', 'Azúcar impalpable'] },
   { id: 'chocolate', name: 'Waffle de chocolate', description: 'Chocolate, galleta y crema.', price: 28, image: './assets/productos-webp/waffle-chocolate.webp', ingredients: ['Harina de trigo', 'Salsa de chocolate', 'Chispas de chocolate', 'Crema chantilly', 'Barquillo y trozos de chocolate'] },
 ];
-const icon = (letter, className = '') => `<span class="provider-icon ${className}" aria-hidden="true">${letter}</span>`;
+const ICON_PATHS = {
+  menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
+  cart: '<circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M3 4h2l2.2 11.2a2 2 0 0 0 2 1.6h8.9a2 2 0 0 0 1.9-1.4L21 8H6"/>',
+  close: '<path d="m6 6 12 12M18 6 6 18"/>', plus: '<path d="M12 5v14M5 12h14"/>',
+  login: '<path d="M10 17l5-5-5-5M15 12H3M21 19V5a2 2 0 0 0-2-2h-6"/>',
+  user: '<circle cx="12" cy="8" r="3.5"/><path d="M5 21a7 7 0 0 1 14 0"/>',
+  arrowRight: '<path d="M5 12h14M13 6l6 6-6 6"/>', arrowLeft: '<path d="M19 12H5M11 18l-6-6 6-6"/>',
+  chevronRight: '<path d="m9 18 6-6-6-6"/>', check: '<path d="m5 12 4 4L19 6"/>',
+};
+const svgIcon = (name, className = '') => `<svg class="ui-icon ${className}" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${ICON_PATHS[name] || ''}</svg>`;
+const icon = (name, className = '') => `<span class="provider-icon ${className}" aria-hidden="true">${svgIcon(name)}</span>`;
 let carouselTouchStartX = null;
 
 const frame = (content, className = '') => `<section class="phone screen ${className}">${content}</section>`;
@@ -184,7 +194,7 @@ function renderWelcome() {
         ${slides}
       </div>
       <div class="carousel-meta"><span id="carousel-progress">1 de ${INTRO_SLIDES.length}</span><div class="carousel-dots">${dots}</div></div>
-      <div class="carousel-controls"><button class="carousel-arrow" type="button" data-action="carousel-prev" aria-label="Ver información anterior" disabled>‹</button><button class="carousel-arrow" type="button" data-action="carousel-next" aria-label="Ver siguiente información">›</button></div>
+      <div class="carousel-controls"><button class="carousel-arrow" type="button" data-action="carousel-prev" aria-label="Ver información anterior" disabled>${svgIcon('arrowLeft')}</button><button class="carousel-arrow" type="button" data-action="carousel-next" aria-label="Ver siguiente información">${svgIcon('arrowRight')}</button></div>
     </div>
     <div class="welcome-action"><button class="primary-button" id="start-button" type="button" data-action="start" hidden>Comenzar</button><p class="tagline">Conoce nuestra historia antes de pedir</p></div>
   `, 'welcome');
@@ -233,13 +243,13 @@ function attachCarouselTouch() {
 
 function renderAuthChoice() {
   app.innerHTML = frame(`
-    <button class="back-button" type="button" data-action="back">‹&nbsp; Volver</button>
+    <button class="back-button" type="button" data-action="back">${svgIcon('arrowLeft')}&nbsp; Volver</button>
     <div class="auth-heading"><img class="brand-image auth-logo" src="./assets/productos-webp/logo-chiqui-waffles.webp" alt="Chiqui Waffle" /><h1>¿Cómo quieres<br />continuar?</h1><p>Crea una cuenta para comprar o entra como invitado para mirar el catálogo.</p></div>
     <div class="choice-stack">
-      <button class="choice primary" type="button" data-action="create-account"><span class="provider-icon" aria-hidden="true">+</span><span><span class="choice-title">Crear una cuenta</span><span class="choice-subtitle">Regístrate con tu correo electrónico</span></span><span class="choice-arrow" aria-hidden="true">›</span></button>
-      <button class="choice" type="button" data-action="login">${icon('↪', 'login-icon')}<span><span class="choice-title">Iniciar sesión</span><span class="choice-subtitle">Usa tu correo y contraseña</span></span><span class="choice-arrow" aria-hidden="true">›</span></button>
-      <button class="choice" type="button" data-action="facebook-login">${icon('f', 'facebook-icon')}<span><span class="choice-title">Continuar con Facebook</span><span class="choice-subtitle">Accede con tu cuenta de Facebook</span></span><span class="choice-arrow" aria-hidden="true">›</span></button>
-      <button class="choice guest-choice" type="button" data-action="guest">${icon('◌', 'guest-icon')}<span><span class="choice-title">Continuar como invitado</span><span class="choice-subtitle">Explora la app; necesitarás cuenta para comprar</span></span><span class="choice-arrow" aria-hidden="true">›</span></button>
+      <button class="choice primary" type="button" data-action="create-account">${icon('plus')}<span><span class="choice-title">Crear una cuenta</span><span class="choice-subtitle">Regístrate con tu correo electrónico</span></span><span class="choice-arrow" aria-hidden="true">${svgIcon('chevronRight')}</span></button>
+      <button class="choice" type="button" data-action="login">${icon('login', 'login-icon')}<span><span class="choice-title">Iniciar sesión</span><span class="choice-subtitle">Usa tu correo y contraseña</span></span><span class="choice-arrow" aria-hidden="true">${svgIcon('chevronRight')}</span></button>
+      <button class="choice" type="button" data-action="facebook-login">${icon('user', 'facebook-icon')}<span><span class="choice-title">Continuar con Facebook</span><span class="choice-subtitle">Accede con tu cuenta de Facebook</span></span><span class="choice-arrow" aria-hidden="true">${svgIcon('chevronRight')}</span></button>
+      <button class="choice guest-choice" type="button" data-action="guest">${icon('user', 'guest-icon')}<span><span class="choice-title">Continuar como invitado</span><span class="choice-subtitle">Explora la app; necesitarás cuenta para comprar</span></span><span class="choice-arrow" aria-hidden="true">${svgIcon('chevronRight')}</span></button>
     </div>
     <p class="auth-status" id="auth-status" role="status" aria-live="polite"></p>
     <p class="trust-note">El correo sirve para verificar tu cuenta y recuperar el acceso. El WhatsApp coordina la entrega.</p>
@@ -248,7 +258,7 @@ function renderAuthChoice() {
 
 function renderCreateAccount() {
   app.innerHTML = frame(`
-    <button class="back-button" type="button" data-action="back-auth">‹&nbsp; Volver</button>
+    <button class="back-button" type="button" data-action="back-auth">${svgIcon('arrowLeft')}&nbsp; Volver</button>
     <div class="auth-heading form-heading"><img class="brand-image auth-logo" src="./assets/productos-webp/logo-chiqui-waffles.webp" alt="Chiqui Waffle" /><h1>Crear una cuenta</h1><p>Completa tus datos para comprar y coordinar la entrega por WhatsApp.</p></div>
     <form class="signup-form" id="signup-form" novalidate aria-labelledby="signup-title">
       <h2 id="signup-title" class="sr-only">Datos de la cuenta</h2>
@@ -265,7 +275,7 @@ function renderCreateAccount() {
 
 function renderLogin() {
   app.innerHTML = frame(`
-    <button class="back-button" type="button" data-action="back-auth">‹&nbsp; Volver</button>
+    <button class="back-button" type="button" data-action="back-auth">${svgIcon('arrowLeft')}&nbsp; Volver</button>
     <div class="auth-heading form-heading"><img class="brand-image auth-logo" src="./assets/productos-webp/logo-chiqui-waffles.webp" alt="Chiqui Waffle" /><h1>Iniciar sesión</h1><p>Entra para continuar con tus compras y pedidos.</p></div>
     <form class="signup-form" id="login-form" novalidate>
       <div class="field-group"><label for="login-email">Correo electrónico <span aria-hidden="true">*</span></label><input id="login-email" type="email" autocomplete="email" placeholder="tu@correo.com" required /></div>
@@ -285,18 +295,18 @@ function renderGuestHome(authenticated = false, notice = '') {
     </article>
   `).join('');
   app.innerHTML = frame(`
-    <div class="guest-header"><button class="menu-button" type="button" data-action="open-menu" aria-label="Abrir menú" aria-expanded="false">☰</button><img class="brand-image compact-logo" src="./assets/productos-webp/mascot-waffle.webp" alt="Chiqui Waffle" /><div class="header-actions"><button class="cart-button" type="button" data-action="cart" aria-label="Abrir carrito">🛒<span class="cart-count">${cartCount(cart)}</span></button></div></div>
+    <div class="guest-header"><button class="menu-button" type="button" data-action="open-menu" aria-label="Abrir menú" aria-expanded="false">${svgIcon('menu')}</button><img class="brand-image compact-logo" src="./assets/productos-webp/mascot-waffle.webp" alt="Chiqui Waffle" /><div class="header-actions"><button class="cart-button" type="button" data-action="cart" aria-label="Abrir carrito">${svgIcon('cart')}<span class="cart-count">${cartCount(cart)}</span></button></div></div>
     <div class="catalog-heading"><p class="eyebrow">MENÚ DE HOY</p><h1>Elige tu momento dulce</h1><p>Explora nuestros waffles. Toca una tarjeta o pulsa Agregar para sumarlo al carrito.</p></div>
     <div class="product-list">${productCards}</div>
     <p class="form-status catalog-status" id="catalog-status" role="status" aria-live="polite">${escapeHtml(notice)}</p>${authenticated ? '' : `<button class="secondary-button" type="button" data-action="account">Iniciar sesión para comprar</button>`}
     <div class="drawer-backdrop" data-action="close-menu" aria-hidden="true"></div>
     <aside class="side-drawer" id="side-drawer" aria-label="Menú lateral" aria-hidden="true">
-      <div class="drawer-header"><div><p class="eyebrow">CHIQUI WAFFLES</p><h2>Menú</h2></div><button class="drawer-close" type="button" data-action="close-menu" aria-label="Cerrar menú">×</button></div>
-      <nav class="drawer-nav"><button class="drawer-item active" type="button" data-action="profile">${icon('◉', 'drawer-icon')}<span><strong>Perfil</strong><small>Nombre y WhatsApp</small></span><span aria-hidden="true">›</span></button><button class="drawer-item" type="button" data-action="cart">${icon('🛒', 'drawer-icon')}<span><strong>Carrito</strong><small id="drawer-cart-count">${cartCount(cart)} producto(s)</small></span><span aria-hidden="true">›</span></button>${authenticated ? `<button class="drawer-item logout-item" type="button" data-action="logout">${icon('↪', 'drawer-icon')}<span><strong>Cerrar sesión</strong><small>Salir de tu cuenta</small></span><span aria-hidden="true">›</span></button>` : ''}</nav>
+      <div class="drawer-header"><div><p class="eyebrow">CHIQUI WAFFLES</p><h2>Menú</h2></div><button class="drawer-close" type="button" data-action="close-menu" aria-label="Cerrar menú">${svgIcon('close')}</button></div>
+      <nav class="drawer-nav"><button class="drawer-item active" type="button" data-action="profile">${icon('user', 'drawer-icon')}<span><strong>Perfil</strong><small>Nombre y WhatsApp</small></span><span aria-hidden="true">${svgIcon('chevronRight')}</span></button><button class="drawer-item" type="button" data-action="cart">${icon('cart', 'drawer-icon')}<span><strong>Carrito</strong><small id="drawer-cart-count">${cartCount(cart)} producto(s)</small></span><span aria-hidden="true">${svgIcon('chevronRight')}</span></button>${authenticated ? `<button class="drawer-item logout-item" type="button" data-action="logout">${icon('login', 'drawer-icon')}<span><strong>Cerrar sesión</strong><small>Salir de tu cuenta</small></span><span aria-hidden="true">${svgIcon('chevronRight')}</span></button>` : ''}</nav>
       <a class="support-card" href="https://wa.me/59174342594" target="_blank" rel="noopener noreferrer" aria-label="Abrir soporte por WhatsApp">
-        <span class="support-logo-wrap" aria-hidden="true"><img src="./assets/productos-webp/mascot-waffle.webp" alt="" /></span><span><strong>¿Necesitas ayuda?</strong><small>Escríbenos por WhatsApp</small></span><span class="support-arrow" aria-hidden="true">↗</span>
+        <span class="support-logo-wrap" aria-hidden="true"><img src="./assets/productos-webp/mascot-waffle.webp" alt="" /></span><span><strong>¿Necesitas ayuda?</strong><small>Escríbenos por WhatsApp</small></span><span class="support-arrow" aria-hidden="true">${svgIcon('arrowRight')}</span>
       </a>
-      <div class="drawer-footer"><span class="drawer-session-icon" aria-hidden="true">${authenticated ? '✓' : '◌'}</span><span><strong>${authenticated ? 'Sesión iniciada' : 'Modo invitado'}</strong><small>${authenticated ? 'Puedes realizar tu compra' : 'Explora el catálogo'}</small></span></div>
+      <div class="drawer-footer"><span class="drawer-session-icon" aria-hidden="true">${authenticated ? svgIcon('check') : svgIcon('user')}</span><span><strong>${authenticated ? 'Sesión iniciada' : 'Modo invitado'}</strong><small>${authenticated ? 'Puedes realizar tu compra' : 'Explora el catálogo'}</small></span></div>
     </aside>
   `, 'catalog-screen');
 }
@@ -306,7 +316,7 @@ function renderProductModal(productId) {
   const phone = app.querySelector('.phone');
   if (!product || !phone) return;
   document.querySelector('#product-modal')?.remove();
-  phone.insertAdjacentHTML('beforeend', `<div class="product-modal" id="product-modal" role="dialog" aria-modal="true" aria-labelledby="product-modal-title"><div class="product-modal-backdrop" data-action="close-product"></div><section class="product-modal-card"><button class="product-modal-close" type="button" data-action="close-product" aria-label="Cerrar detalles">×</button><div class="product-image-stage" id="product-image-stage"><img class="product-modal-image" id="product-modal-image" src="${product.image}" alt="${escapeHtml(product.name)}" draggable="false" /><span class="zoom-hint">Mueve la imagen o usa los controles para ampliar</span></div><div class="zoom-controls" aria-label="Controles de imagen"><button type="button" data-action="zoom-out" aria-label="Alejar imagen">−</button><span id="zoom-level">100%</span><button type="button" data-action="zoom-in" aria-label="Acercar imagen">+</button><button class="zoom-reset" type="button" data-action="zoom-reset">Restablecer</button></div><div class="product-modal-content"><p class="eyebrow">DETALLES DEL PRODUCTO</p><h2 id="product-modal-title">${escapeHtml(product.name)}</h2><p class="product-modal-price">${formatPrice(product.price)}</p><h3>¿Qué lleva?</h3><ul>${product.ingredients.map((ingredient) => `<li>${escapeHtml(ingredient)}</li>`).join('')}</ul><button class="primary-button" type="button" data-action="add-from-modal" data-product-id="${product.id}">Agregar al carrito</button></div></section></div>`);
+  phone.insertAdjacentHTML('beforeend', `<div class="product-modal" id="product-modal" role="dialog" aria-modal="true" aria-labelledby="product-modal-title"><div class="product-modal-backdrop" data-action="close-product"></div><section class="product-modal-card"><button class="product-modal-close" type="button" data-action="close-product" aria-label="Cerrar detalles">${svgIcon('close')}</button><div class="product-image-stage" id="product-image-stage"><img class="product-modal-image" id="product-modal-image" src="${product.image}" alt="${escapeHtml(product.name)}" draggable="false" /><span class="zoom-hint">Mueve la imagen o usa los controles para ampliar</span></div><div class="zoom-controls" aria-label="Controles de imagen"><button type="button" data-action="zoom-out" aria-label="Alejar imagen">−</button><span id="zoom-level">100%</span><button type="button" data-action="zoom-in" aria-label="Acercar imagen">+</button><button class="zoom-reset" type="button" data-action="zoom-reset">Restablecer</button></div><div class="product-modal-content"><p class="eyebrow">DETALLES DEL PRODUCTO</p><h2 id="product-modal-title">${escapeHtml(product.name)}</h2><p class="product-modal-price">${formatPrice(product.price)}</p><h3>¿Qué lleva?</h3><ul>${product.ingredients.map((ingredient) => `<li>${escapeHtml(ingredient)}</li>`).join('')}</ul><button class="primary-button" type="button" data-action="add-from-modal" data-product-id="${product.id}">Agregar al carrito</button></div></section></div>`);
   setupProductImageViewer();
 }
 
@@ -376,10 +386,10 @@ function resetProductZoom() {
 function renderCart(authenticated = false) {
   const details = cartDetails();
   const items = details.length ? details.map(({ product, quantity }) => `
-    <article class="cart-item"><div class="product-art cart-art"><img src="${product.image}" alt="${escapeHtml(product.name)}" loading="lazy" decoding="async" /></div><div class="cart-item-info"><h2>${escapeHtml(product.name)}</h2><strong>${formatPrice(product.price * quantity)}</strong><div class="quantity-control"><button type="button" data-action="decrease-item" data-product-id="${product.id}" aria-label="Disminuir cantidad">−</button><span>${quantity}</span><button type="button" data-action="increase-item" data-product-id="${product.id}" aria-label="Aumentar cantidad">+</button></div></div><button class="remove-button" type="button" data-action="remove-item" data-product-id="${product.id}" aria-label="Quitar ${escapeHtml(product.name)}">×</button></article>
-  `).join('') : '<div class="empty-cart"><div class="empty-cart-icon" aria-hidden="true">🛒</div><h2>Tu carrito está vacío</h2><p>Agrega un waffle desde el menú para verlo aquí.</p></div>';
+    <article class="cart-item"><div class="product-art cart-art"><img src="${product.image}" alt="${escapeHtml(product.name)}" loading="lazy" decoding="async" /></div><div class="cart-item-info"><h2>${escapeHtml(product.name)}</h2><strong>${formatPrice(product.price * quantity)}</strong><div class="quantity-control"><button type="button" data-action="decrease-item" data-product-id="${product.id}" aria-label="Disminuir cantidad">${svgIcon('minus')}</button><span>${quantity}</span><button type="button" data-action="increase-item" data-product-id="${product.id}" aria-label="Aumentar cantidad">${svgIcon('plus')}</button></div></div><button class="remove-button" type="button" data-action="remove-item" data-product-id="${product.id}" aria-label="Quitar ${escapeHtml(product.name)}">${svgIcon('close')}</button></article>
+  `).join('') : `<div class="empty-cart"><div class="empty-cart-icon" aria-hidden="true">${svgIcon('cart')}</div><h2>Tu carrito está vacío</h2><p>Agrega un waffle desde el menú para verlo aquí.</p></div>`;
   app.innerHTML = frame(`
-    <button class="back-button" type="button" data-action="back-catalog">‹&nbsp; Volver al menú</button>
+    <button class="back-button" type="button" data-action="back-catalog">${svgIcon('arrowLeft')}&nbsp; Volver al menú</button>
     <div class="cart-heading"><p class="eyebrow">TU PEDIDO</p><h1>Mi carrito</h1><p>${details.length ? `${cartCount()} producto(s) seleccionados` : 'Todavía no agregaste productos.'}</p></div>
     <div class="cart-list">${items}</div>
     <div class="cart-summary"><div><span>Subtotal</span><strong>${formatPrice(cartTotal())}</strong></div><small>El costo de entrega se coordina después.</small></div>
@@ -395,7 +405,7 @@ function renderPayment(authenticated = false) {
   const total = cartTotal();
   const summary = details.map(({ product, quantity }) => `<li><span>${quantity} × ${escapeHtml(product.name)}</span><strong>${formatPrice(product.price * quantity)}</strong></li>`).join('');
   app.innerHTML = frame(`
-    <button class="back-button" type="button" data-action="back-cart">‹&nbsp; Volver al carrito</button>
+    <button class="back-button" type="button" data-action="back-cart">${svgIcon('arrowLeft')}&nbsp; Volver al carrito</button>
     <div class="payment-heading"><p class="eyebrow">PASO 2 DE 2</p><h1>Paga por QR</h1><p>Escanea el QR del BCP con tu aplicación bancaria y paga el monto exacto.</p></div>
     <div class="payment-card"><div class="payment-amount"><span>Total a pagar</span><strong>${formatPrice(total)}</strong></div><div class="qr-frame"><img src="./assets/productos-webp/qr-bcp.webp" alt="Código QR estático de Chiqui Waffles para realizar el pago" /></div><p class="qr-help">Después de pagar, guarda la captura o comprobante de la transferencia.</p></div>
     <ul class="payment-summary">${summary}</ul>
@@ -523,7 +533,7 @@ async function renderProfile() {
   const whatsapp = profile?.whatsapp || user.user_metadata?.whatsapp || '';
   const email = user.email || profile?.email || '';
   app.innerHTML = frame(`
-    <button class="back-button" type="button" data-action="back-catalog">‹&nbsp; Volver</button>
+    <button class="back-button" type="button" data-action="back-catalog">${svgIcon('arrowLeft')}&nbsp; Volver</button>
     <div class="profile-heading"><div class="profile-avatar" aria-hidden="true">${escapeHtml((fullName || email || 'C').trim().charAt(0).toUpperCase())}</div><p class="eyebrow">MI CUENTA</p><h1>Mi perfil</h1><p>Actualiza tus datos para coordinar tus pedidos.</p></div>
     <form class="profile-form" id="profile-form" novalidate>
       <div class="field-group"><label for="profile-full-name">Nombre completo <span aria-hidden="true">*</span></label><input id="profile-full-name" type="text" autocomplete="name" value="${escapeHtml(fullName)}" required minlength="2" /></div>
