@@ -12,12 +12,37 @@ const suspiciousInputPattern = /(?:--|;|\/\*|\*\/|\b(?:select|insert|update|dele
 const ascendingOrDescendingDigits = /(?:0123|1234|2345|3456|4567|5678|6789|9876|8765|7654|6543|5432|4321|3210)/;
 const boliviaPhonePattern = /^(?:\+?591)?[67]\d{7}$/;
 const CART_STORAGE_KEY = 'chiqui-waffles-cart-v1';
+const INTRO_SLIDES = [
+  {
+    eyebrow: 'CONÓCENOS',
+    title: 'Nuestra historia',
+    text: 'Chiqui Waffle nació de una meta personal y de una pregunta sencilla: ¿qué producto podía alegrar el día dentro del colegio? Así comenzaron los primeros waffles, preparados con cariño y convertidos en una experiencia para compartir.',
+  },
+  {
+    eyebrow: 'LO QUE NOS MUEVE',
+    title: 'Misión',
+    text: 'Crear momentos divertidos y especiales a través de waffles deliciosos, hechos con dedicación. Queremos ofrecer productos accesibles y una experiencia cercana, alegre y auténtica.',
+  },
+  {
+    eyebrow: 'HACIA DÓNDE VAMOS',
+    title: 'Visión',
+    text: 'Ser una marca juvenil reconocida por su autenticidad y estilo único, demostrando que un sueño pequeño puede convertirse, con esfuerzo y constancia, en algo grande y memorable.',
+  },
+  {
+    eyebrow: 'NUESTRA ESENCIA',
+    title: 'Valores',
+    text: 'Somos una marca juvenil, cercana, divertida, emprendedora y auténtica. Trabajamos con esfuerzo, responsabilidad, compromiso, constancia y calidad en cada detalle.',
+    tags: ['Juvenil', 'Cercana', 'Divertida', 'Emprendedora', 'Auténtica'],
+  },
+];
 const PRODUCTS = [
   { id: 'clasico', name: 'Waffle clásico', description: 'Con azúcar impalpable y miel.', price: 18, emoji: '🧇' },
   { id: 'frutal', name: 'Waffle frutal', description: 'Frutilla, banana y crema.', price: 25, emoji: '🧇' },
   { id: 'chocolate', name: 'Waffle chocolate', description: 'Chocolate, galleta y crema.', price: 28, emoji: '🧇' },
 ];
 const icon = (letter, className = '') => `<span class="provider-icon ${className}" aria-hidden="true">${letter}</span>`;
+let carouselTouchStartX = null;
+
 const frame = (content, className = '') => `<section class="phone screen ${className}">${content}</section>`;
 const escapeHtml = (value = '') => String(value).replace(/[&<>'"]/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[character]));
 
@@ -137,13 +162,65 @@ function renderSplash() {
   }, 1200);
 }
 
-function renderWelcome(mode = 'guest') {
-  const headline = mode === 'session' ? 'Qué bueno verte<br />de nuevo' : 'Un momento dulce<br />para ti';
+function renderWelcome() {
+  const slides = INTRO_SLIDES.map((slide, index) => `
+    <article class="story-slide ${index === 0 ? 'active' : ''}" data-slide-index="${index}" aria-hidden="${index === 0 ? 'false' : 'true'}">
+      <div class="story-slide-content"><p class="eyebrow">${slide.eyebrow}</p><h1>${slide.title}</h1><p>${slide.text}</p>${slide.tags ? `<div class="story-tags">${slide.tags.map((tag) => `<span>${tag}</span>`).join('')}</div>` : ''}</div>
+    </article>
+  `).join('');
+  const dots = INTRO_SLIDES.map((slide, index) => `<button class="carousel-dot ${index === 0 ? 'active' : ''}" type="button" data-action="carousel-goto" data-slide-index="${index}" aria-label="Ir a ${slide.title}" aria-current="${index === 0 ? 'true' : 'false'}"></button>`).join('');
   app.innerHTML = frame(`
     <div class="top-brand"><img class="brand-image welcome-logo" src="./assets/logo-chiqui-waffles.png" alt="Chiqui Waffle" /></div>
-    <div class="hero"><div class="waffle-logo" aria-hidden="true"></div><h1>${headline}</h1><p>Waffles calientitos, toppings deliciosos y mucho cariño en cada pedido.</p></div>
-    <div><button class="primary-button" type="button" data-action="start">Comenzar</button><p class="tagline">Pide fácil · Disfruta más</p></div>
+    <div class="intro-carousel" data-carousel-index="0" aria-label="Conoce Chiqui Waffle">
+      <div class="story-viewport" data-carousel-touch>
+        ${slides}
+      </div>
+      <div class="carousel-meta"><span id="carousel-progress">1 de ${INTRO_SLIDES.length}</span><div class="carousel-dots">${dots}</div></div>
+      <div class="carousel-controls"><button class="carousel-arrow" type="button" data-action="carousel-prev" aria-label="Ver información anterior" disabled>‹</button><button class="carousel-arrow" type="button" data-action="carousel-next" aria-label="Ver siguiente información">›</button></div>
+    </div>
+    <div class="welcome-action"><button class="primary-button" id="start-button" type="button" data-action="start" hidden>Comenzar</button><p class="tagline">Conoce nuestra historia antes de pedir</p></div>
   `, 'welcome');
+  attachCarouselTouch();
+}
+
+function updateCarousel(nextIndex) {
+  const carousel = document.querySelector('[data-carousel-index]');
+  if (!carousel) return;
+  const index = Math.max(0, Math.min(INTRO_SLIDES.length - 1, nextIndex));
+  carousel.dataset.carouselIndex = index;
+  document.querySelectorAll('.story-slide').forEach((slide, slideIndex) => {
+    const active = slideIndex === index;
+    slide.classList.toggle('active', active);
+    slide.setAttribute('aria-hidden', String(!active));
+  });
+  document.querySelectorAll('.carousel-dot').forEach((dot, dotIndex) => {
+    const active = dotIndex === index;
+    dot.classList.toggle('active', active);
+    dot.setAttribute('aria-current', String(active));
+  });
+  const progress = document.querySelector('#carousel-progress');
+  if (progress) progress.textContent = `${index + 1} de ${INTRO_SLIDES.length}`;
+  const previous = document.querySelector('[data-action="carousel-prev"]');
+  const next = document.querySelector('[data-action="carousel-next"]');
+  const start = document.querySelector('#start-button');
+  if (previous) previous.disabled = index === 0;
+  if (next) next.hidden = index === INTRO_SLIDES.length - 1;
+  if (start) start.hidden = index !== INTRO_SLIDES.length - 1;
+}
+
+function attachCarouselTouch() {
+  const viewport = document.querySelector('[data-carousel-touch]');
+  if (!viewport) return;
+  viewport.addEventListener('touchstart', (event) => { carouselTouchStartX = event.changedTouches[0]?.clientX ?? null; }, { passive: true });
+  viewport.addEventListener('touchend', (event) => {
+    if (carouselTouchStartX === null) return;
+    const endX = event.changedTouches[0]?.clientX ?? carouselTouchStartX;
+    const difference = endX - carouselTouchStartX;
+    carouselTouchStartX = null;
+    if (Math.abs(difference) < 45) return;
+    const index = Number(document.querySelector('[data-carousel-index]')?.dataset.carouselIndex || 0);
+    updateCarousel(index + (difference < 0 ? 1 : -1));
+  }, { passive: true });
 }
 
 function renderAuthChoice() {
@@ -437,6 +514,9 @@ app.addEventListener('click', async (event) => {
   const target = event.target.closest('[data-action]');
   const action = target?.dataset.action;
   if (!action) return;
+  if (action === 'carousel-prev') updateCarousel(Number(document.querySelector('[data-carousel-index]')?.dataset.carouselIndex || 0) - 1);
+  if (action === 'carousel-next') updateCarousel(Number(document.querySelector('[data-carousel-index]')?.dataset.carouselIndex || 0) + 1);
+  if (action === 'carousel-goto') updateCarousel(Number(target.dataset.slideIndex || 0));
   if (action === 'start') renderAuthChoice();
   if (action === 'back') renderWelcome();
   if (action === 'back-auth') renderAuthChoice();
@@ -469,7 +549,7 @@ app.addEventListener('keydown', async (event) => {
   if (!card || (event.key !== 'Enter' && event.key !== ' ')) return;
   event.preventDefault();
   addToCart(card.dataset.productId);
-  renderGuestHome(await hasActiveSession(), 'Producto agregado al carrito.');
+  updateCatalogCartUI(card.dataset.productId);
 });
 
 app.addEventListener('submit', async (event) => {

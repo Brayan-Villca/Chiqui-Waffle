@@ -3,7 +3,7 @@
 Primer prototipo mobile-first de Chiqui Waffles. Incluye:
 
 1. Splash con logo y mensaje de carga.
-2. Bienvenida con botón `Comenzar`.
+2. Bienvenida con carrusel de historia, misión, visión y valores; el botón `Comenzar` aparece al terminar el carrusel.
 3. Acceso por crear cuenta, iniciar sesión o continuar como invitado.
 4. Registro real con Supabase Auth por correo y contraseña.
 5. Verificación de correo y recuperación de contraseña.

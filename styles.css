@@ -41,7 +41,7 @@ button, input { font: inherit; }
 button { cursor: pointer; }
 button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid #0b57d0; outline-offset: 3px; }
 
-.hero h1, .auth-heading h1, .catalog-heading h1, .cart-heading h1, .payment-heading h1, .delivery-heading h1, .profile-heading h1, .success-state h1, .drawer-header h2 {
+.hero h1, .story-slide h1, .auth-heading h1, .catalog-heading h1, .cart-heading h1, .payment-heading h1, .delivery-heading h1, .profile-heading h1, .success-state h1, .drawer-header h2 {
   font-family: 'Candelis', Georgia, cursive;
   font-weight: 400;
   letter-spacing: 0;
@@ -109,6 +109,24 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px
 .hero .waffle-logo { width: 94px; margin: 0 auto 22px; }
 .hero h1 { margin: 0; font-size: clamp(1.65rem, 7vw, 2rem); line-height: 1.05; letter-spacing: -.04em; }
 .hero p { margin: 14px auto 0; max-width: 280px; color: var(--brown); font-size: .87rem; line-height: 1.45; }
+.intro-carousel { width: 100%; flex: 1; display: flex; flex-direction: column; justify-content: center; margin-top: 8px; }
+.story-viewport { position: relative; min-height: 360px; overflow: hidden; border-radius: 28px; background: var(--yellow); box-shadow: 0 10px 0 rgba(246, 162, 19, .12); touch-action: pan-y; }
+.story-slide { display: none; min-height: 360px; padding: 30px 24px 24px; text-align: left; background: radial-gradient(circle at 90% 10%, rgba(255, 253, 248, .52) 0 5%, transparent 5.5%), radial-gradient(circle at 12% 92%, rgba(246, 162, 19, .16) 0 4%, transparent 4.5%); }
+.story-slide.active { display: grid; align-items: center; animation: carousel-in 240ms ease-out; }
+.story-slide-content { max-width: 310px; margin: 0 auto; }
+.story-slide .eyebrow { margin-bottom: 12px; }
+.story-slide h1 { margin: 0; font-size: clamp(2.2rem, 10vw, 3rem); line-height: .96; }
+.story-slide-content > p:not(.eyebrow) { margin: 22px 0 0; color: var(--brown); font-size: .84rem; line-height: 1.55; }
+.story-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
+.story-tags span { padding: 7px 11px; border-radius: 999px; color: var(--brown); background: var(--orange); font-size: .72rem; font-weight: 850; }
+.carousel-meta { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; color: var(--muted); font-size: .72rem; font-weight: 800; }
+.carousel-dots { display: flex; gap: 7px; }
+.carousel-dot { width: 9px; height: 9px; padding: 0; border: 0; border-radius: 50%; background: var(--line); }
+.carousel-dot.active { width: 24px; border-radius: 999px; background: var(--orange); }
+.carousel-controls { display: flex; justify-content: space-between; margin-top: 8px; }
+.carousel-arrow { width: 42px; height: 42px; border: 1px solid var(--line); border-radius: 50%; color: var(--brown); background: var(--white); font-size: 1.7rem; line-height: 1; }
+.carousel-arrow:disabled { cursor: default; opacity: .35; }
+.welcome-action { min-height: 78px; margin-top: 10px; }
 .primary-button { width: 100%; min-height: 56px; border: 0; border-radius: 999px; color: var(--white); background: var(--brown); box-shadow: 0 8px 0 rgba(45, 24, 4, .13); font-weight: 800; transition: transform 160ms ease, box-shadow 160ms ease; }
 .primary-button:hover { transform: translateY(-2px); box-shadow: 0 10px 0 rgba(45, 24, 4, .13); }
 .primary-button:active { transform: translateY(2px); box-shadow: 0 4px 0 rgba(45, 24, 4, .13); }
@@ -279,6 +297,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px
 @keyframes screen-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes load { from { transform: translateX(-30px); } to { transform: translateX(90px); } }
 @keyframes cart-bump { 0% { transform: scale(1); } 45% { transform: scale(1.28); } 100% { transform: scale(1); } }
+@keyframes carousel-in { from { opacity: 0; transform: translateX(18px); } to { opacity: 1; transform: translateX(0); } }
 
 @media (max-width: 480px) {
   .app-shell { padding: 0; }

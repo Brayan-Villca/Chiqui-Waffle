@@ -1,4 +1,4 @@
-const CACHE_NAME = 'chiqui-waffles-v11';
+const CACHE_NAME = 'chiqui-waffles-v12';
 const APP_SHELL = ['./', './index.html', './styles.css', './app.js', './manifest.json', './icons/icon.svg', './icons/icon-192.png', './icons/icon-512.png', './assets/logo-chiqui-waffles.png', './assets/mascot-waffle.png', './assets/qr-bcp.jpeg', './tipografia/Monoround.otf', './tipografia/candelis-demo/Candelis DEMO.ttf'];
 
 self.addEventListener('install', (event) => {
