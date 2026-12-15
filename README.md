@@ -10,7 +10,7 @@ Primer prototipo mobile-first de Chiqui Waffles. Incluye:
 6. Perfil vinculado a `public.profiles` con nombre, correo y WhatsApp.
 7. Catálogo inicial de prueba: las tarjetas agregan productos al carrito y el invitado necesita sesión para continuar con la compra.
 8. Pago de prueba con QR estático BCP y carga de comprobante para revisión manual.
-9. Ubicación de entrega por GPS o dirección y referencia escrita.
+9. Ubicación de entrega por GPS con mapa interactivo y marcador arrastrable, o dirección y referencia escrita.
 
 ## Ejecutar localmente
 

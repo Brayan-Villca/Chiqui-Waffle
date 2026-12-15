@@ -1,8 +1,12 @@
 import { createClient } from '@supabase/supabase-js';
+import L from 'leaflet';
+import 'leaflet/dist/leaflet.css';
 
 const app = document.querySelector('#app');
 let deferredInstallPrompt = null;
 let pendingDeliveryCoordinates = null;
+let deliveryMap = null;
+let deliveryMarker = null;
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
 const supabasePublishableKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
 const supabaseConfigured = Boolean(supabaseUrl && supabasePublishableKey);
@@ -280,11 +284,11 @@ function renderGuestHome(authenticated = false, notice = '') {
     <div class="guest-header"><button class="menu-button" type="button" data-action="open-menu" aria-label="Abrir menú" aria-expanded="false">☰</button><img class="brand-image compact-logo" src="./assets/mascot-waffle.png" alt="Chiqui Waffle" /><div class="header-actions"><button class="cart-button" type="button" data-action="cart" aria-label="Abrir carrito">🛒<span class="cart-count">${cartCount(cart)}</span></button><span class="guest-badge">${authenticated ? 'Sesión iniciada' : 'Modo invitado'}</span></div></div>
     <div class="catalog-heading"><p class="eyebrow">MENÚ DE HOY</p><h1>Elige tu momento dulce</h1><p>Explora nuestros waffles. Toca una tarjeta o pulsa Agregar para sumarlo al carrito.</p></div>
     <div class="product-list">${productCards}</div>
-    <p class="form-status catalog-status" id="catalog-status" role="status" aria-live="polite">${escapeHtml(notice)}</p><button class="secondary-button" type="button" data-action="account">${authenticated ? 'Ver mi cuenta' : 'Iniciar sesión para comprar'}</button>
+    <p class="form-status catalog-status" id="catalog-status" role="status" aria-live="polite">${escapeHtml(notice)}</p>${authenticated ? '' : `<button class="secondary-button" type="button" data-action="account">Iniciar sesión para comprar</button>`}
     <div class="drawer-backdrop" data-action="close-menu" aria-hidden="true"></div>
     <aside class="side-drawer" id="side-drawer" aria-label="Menú lateral" aria-hidden="true">
       <div class="drawer-header"><div><p class="eyebrow">CHIQUI WAFFLES</p><h2>Menú</h2></div><button class="drawer-close" type="button" data-action="close-menu" aria-label="Cerrar menú">×</button></div>
-      <nav class="drawer-nav"><button class="drawer-item active" type="button" data-action="profile">${icon('◉', 'drawer-icon')}<span><strong>Perfil</strong><small>Nombre y WhatsApp</small></span><span aria-hidden="true">›</span></button><button class="drawer-item" type="button" data-action="cart">${icon('🛒', 'drawer-icon')}<span><strong>Carrito</strong><small id="drawer-cart-count">${cartCount(cart)} producto(s)</small></span><span aria-hidden="true">›</span></button></nav>
+      <nav class="drawer-nav"><button class="drawer-item active" type="button" data-action="profile">${icon('◉', 'drawer-icon')}<span><strong>Perfil</strong><small>Nombre y WhatsApp</small></span><span aria-hidden="true">›</span></button><button class="drawer-item" type="button" data-action="cart">${icon('🛒', 'drawer-icon')}<span><strong>Carrito</strong><small id="drawer-cart-count">${cartCount(cart)} producto(s)</small></span><span aria-hidden="true">›</span></button>${authenticated ? `<button class="drawer-item logout-item" type="button" data-action="logout">${icon('↪', 'drawer-icon')}<span><strong>Cerrar sesión</strong><small>Salir de tu cuenta</small></span><span aria-hidden="true">›</span></button>` : ''}</nav>
       <a class="support-card" href="https://wa.me/59174342594" target="_blank" rel="noopener noreferrer" aria-label="Abrir soporte por WhatsApp">
         <span class="support-icon" aria-hidden="true">◔</span><span><strong>¿Necesitas ayuda?</strong><small>Escríbenos por WhatsApp</small></span><span class="support-arrow" aria-hidden="true">↗</span>
       </a>
@@ -330,13 +334,41 @@ function renderPayment(authenticated = false) {
 
 function renderDeliveryLocation(orderId) {
   pendingDeliveryCoordinates = null;
+  deliveryMap?.remove();
+  deliveryMap = null;
+  deliveryMarker = null;
   app.innerHTML = frame(`
     <div class="delivery-heading"><p class="eyebrow">ÚLTIMO PASO</p><h1>¿Dónde te entregamos?</h1><p>Comparte tu ubicación para que podamos coordinar la entrega de tu pedido.</p></div>
-    <div class="location-card"><div class="location-icon" aria-hidden="true">⌖</div><div><strong>Usar mi ubicación actual</strong><p>Solo la usaremos para este pedido.</p></div><button class="secondary-button compact-button" type="button" data-action="get-location">Permitir ubicación</button></div>
-    <form class="delivery-form" id="delivery-form" novalidate><div class="field-group"><label for="delivery-address">Dirección o zona <span aria-hidden="true">*</span></label><input id="delivery-address" type="text" autocomplete="street-address" placeholder="Ej. Sopocachi, calle 20" required minlength="5" /><small>Escribe una referencia para que el repartidor te encuentre.</small></div><div class="field-group"><label for="delivery-notes">Referencia adicional <span class="optional-label">(opcional)</span></label><textarea id="delivery-notes" rows="3" placeholder="Casa con puerta azul, cerca de..." maxlength="240"></textarea></div><p class="location-status" id="location-status" role="status" aria-live="polite">Aún no compartiste tu ubicación.</p><p class="form-status" id="delivery-status" role="status" aria-live="polite"></p><button class="primary-button form-submit" type="submit">Guardar ubicación</button></form>
+    <div class="location-card"><div class="location-icon" aria-hidden="true">⌖</div><div><strong>Usar mi ubicación actual</strong><p>Podrás revisar y mover el punto antes de guardar.</p></div><button class="secondary-button compact-button" type="button" data-action="get-location">Permitir ubicación</button></div>
+    <div class="location-map-wrap" id="location-map-wrap" hidden><div id="delivery-map" class="delivery-map" role="application" aria-label="Mapa para ajustar la ubicación de entrega"></div><p class="map-hint">Arrastra el marcador hasta el lugar exacto de entrega.</p></div>
+    <form class="delivery-form" id="delivery-form" novalidate><div class="field-group"><label for="delivery-address">Dirección o zona <span aria-hidden="true">*</span></label><input id="delivery-address" type="text" autocomplete="street-address" placeholder="Ej. Sopocachi, calle 20" required minlength="5" /><small>Escribe una referencia para que el repartidor te encuentre.</small></div><div class="field-group"><label for="delivery-notes">Referencia adicional <span class="optional-label">(opcional)</span></label><textarea id="delivery-notes" rows="3" placeholder="Ej. Casa con puerta azul, cerca de la plaza..."></textarea></div><p class="form-status location-status" id="location-status" role="status" aria-live="polite"></p><p class="form-status" id="delivery-status" role="status" aria-live="polite"></p><button class="primary-button" type="submit">Guardar ubicación y continuar</button></form>
     <p class="payment-note">Tu comprobante ya fue recibido. La ubicación se asociará a la referencia ${escapeHtml(orderId.slice(0, 8).toUpperCase())}.</p>
   `, 'catalog-screen delivery-screen');
   document.querySelector('.delivery-screen').dataset.orderId = orderId;
+}
+
+function showDeliveryMap(latitude, longitude) {
+  const mapWrap = document.querySelector('#location-map-wrap');
+  if (!mapWrap) return;
+  mapWrap.hidden = false;
+  window.setTimeout(() => {
+    const point = [latitude, longitude];
+    if (!deliveryMap) {
+      deliveryMap = L.map('delivery-map', { zoomControl: false, attributionControl: true }).setView(point, 17);
+      L.control.zoom({ position: 'bottomright' }).addTo(deliveryMap);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap' }).addTo(deliveryMap);
+      deliveryMarker = L.marker(point, { draggable: true, icon: L.divIcon({ className: 'delivery-marker', html: '<span>⌖</span>', iconSize: [42, 42], iconAnchor: [21, 38] }) }).addTo(deliveryMap);
+      deliveryMarker.on('dragend', () => {
+        const position = deliveryMarker.getLatLng();
+        pendingDeliveryCoordinates = { latitude: position.lat, longitude: position.lng };
+        setStatus('#location-status', 'Ubicación ajustada. Revisa el punto y guarda cuando esté correcto.');
+      });
+    } else {
+      deliveryMap.setView(point, Math.max(deliveryMap.getZoom(), 17));
+      deliveryMarker.setLatLng(point);
+    }
+    deliveryMap.invalidateSize();
+  }, 0);
 }
 
 function requestDeliveryLocation() {
@@ -344,7 +376,8 @@ function requestDeliveryLocation() {
   setStatus('#location-status', 'Solicitando ubicación...');
   navigator.geolocation.getCurrentPosition((position) => {
     pendingDeliveryCoordinates = { latitude: position.coords.latitude, longitude: position.coords.longitude };
-    setStatus('#location-status', 'Ubicación capturada correctamente. Añade una referencia y guarda.');
+    showDeliveryMap(position.coords.latitude, position.coords.longitude);
+    setStatus('#location-status', 'Ubicación capturada. Revisa el mapa y mueve el marcador si hace falta.');
   }, () => {
     setStatus('#location-status', 'No pudimos acceder a tu ubicación. Puedes escribir la dirección manualmente.');
   }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 });
@@ -504,6 +537,12 @@ async function handleFacebookLogin() {
   if (error) setStatus('#auth-status', error.message);
 }
 
+async function handleLogout() {
+  if (supabase) await supabase.auth.signOut();
+  pendingDeliveryCoordinates = null;
+  renderWelcome();
+}
+
 async function hasActiveSession() {
   if (!supabase) return false;
   const { data } = await supabase.auth.getSession();
@@ -530,6 +569,7 @@ app.addEventListener('click', async (event) => {
   if (action === 'close-menu') { document.querySelector('#side-drawer')?.classList.remove('open'); document.querySelector('.drawer-backdrop')?.classList.remove('open'); document.querySelector('#side-drawer')?.setAttribute('aria-hidden', 'true'); }
   if (action === 'profile') await renderProfile();
   if (action === 'cart') renderCart(await hasActiveSession());
+  if (action === 'logout') await handleLogout();
   if (action === 'add-product') { addToCart(target.dataset.productId); updateCatalogCartUI(target.dataset.productId); }
   if (action === 'increase-item') { changeCartQuantity(target.dataset.productId, 1); renderCart(await hasActiveSession()); }
   if (action === 'decrease-item') { changeCartQuantity(target.dataset.productId, -1); renderCart(await hasActiveSession()); }

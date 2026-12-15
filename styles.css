@@ -182,6 +182,8 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px
 .drawer-item strong, .drawer-item small { display: block; }
 .drawer-item small { margin-top: 4px; color: var(--muted); font-size: .72rem; }
 .drawer-icon { color: var(--brown); background: var(--white); border: 1px solid var(--line); }
+.logout-item { color: #9a3e2e; }
+.logout-item .drawer-icon { color: #9a3e2e; }
 .support-card { display: grid; grid-template-columns: 42px 1fr 20px; align-items: center; gap: 11px; margin-top: 24px; padding: 14px 12px; border: 1px solid rgba(37, 211, 102, .38); border-radius: 18px; color: var(--brown); background: linear-gradient(135deg, #effff4, #f8fff9); text-decoration: none; box-shadow: 0 8px 18px rgba(37, 211, 102, .1); }
 .support-card strong, .support-card small { display: block; }
 .support-card small { margin-top: 4px; color: var(--muted); font-size: .7rem; }
@@ -239,6 +241,12 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px
 .location-card strong, .location-card p { grid-column: 2; }
 .location-card p { margin: 3px 0 0; color: var(--muted); font-size: .72rem; }
 .location-icon { grid-row: span 2; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; color: var(--white); background: var(--orange); font-size: 1.5rem; }
+.location-map-wrap { margin-top: 18px; padding: 10px; border: 1px solid var(--line); border-radius: 20px; background: var(--white); box-shadow: 0 8px 20px rgba(45, 24, 4, .08); }
+.delivery-map { height: 250px; overflow: hidden; border-radius: 14px; z-index: 0; }
+.map-hint { margin: 9px 4px 2px; color: var(--muted); font-size: .72rem; text-align: center; }
+.delivery-marker { display: grid; place-items: center; border: 0; background: transparent; }
+.delivery-marker span { width: 38px; height: 38px; display: grid; place-items: center; border: 3px solid var(--white); border-radius: 50% 50% 50% 0; color: var(--white); background: var(--brown); box-shadow: 0 4px 10px rgba(45, 24, 4, .32); font-size: 1.25rem; transform: rotate(-45deg); }
+.delivery-marker span::first-letter { transform: rotate(45deg); }
 .compact-button { grid-column: 1 / -1; min-height: 44px; border-color: var(--brown); }
 .delivery-form { display: grid; gap: 16px; margin-top: 22px; }
 .location-status { min-height: 1.2em; margin: 0; color: var(--muted); font-size: .74rem; line-height: 1.35; }
