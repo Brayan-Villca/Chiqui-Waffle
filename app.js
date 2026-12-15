@@ -285,7 +285,7 @@ function renderGuestHome(authenticated = false, notice = '') {
     </article>
   `).join('');
   app.innerHTML = frame(`
-    <div class="guest-header"><button class="menu-button" type="button" data-action="open-menu" aria-label="Abrir menú" aria-expanded="false">☰</button><img class="brand-image compact-logo" src="./assets/productos-webp/mascot-waffle.webp" alt="Chiqui Waffle" /><div class="header-actions"><button class="cart-button" type="button" data-action="cart" aria-label="Abrir carrito">🛒<span class="cart-count">${cartCount(cart)}</span></button><span class="guest-badge">${authenticated ? 'Sesión iniciada' : 'Modo invitado'}</span></div></div>
+    <div class="guest-header"><button class="menu-button" type="button" data-action="open-menu" aria-label="Abrir menú" aria-expanded="false">☰</button><img class="brand-image compact-logo" src="./assets/productos-webp/mascot-waffle.webp" alt="Chiqui Waffle" /><div class="header-actions"><button class="cart-button" type="button" data-action="cart" aria-label="Abrir carrito">🛒<span class="cart-count">${cartCount(cart)}</span></button></div></div>
     <div class="catalog-heading"><p class="eyebrow">MENÚ DE HOY</p><h1>Elige tu momento dulce</h1><p>Explora nuestros waffles. Toca una tarjeta o pulsa Agregar para sumarlo al carrito.</p></div>
     <div class="product-list">${productCards}</div>
     <p class="form-status catalog-status" id="catalog-status" role="status" aria-live="polite">${escapeHtml(notice)}</p>${authenticated ? '' : `<button class="secondary-button" type="button" data-action="account">Iniciar sesión para comprar</button>`}
@@ -294,8 +294,9 @@ function renderGuestHome(authenticated = false, notice = '') {
       <div class="drawer-header"><div><p class="eyebrow">CHIQUI WAFFLES</p><h2>Menú</h2></div><button class="drawer-close" type="button" data-action="close-menu" aria-label="Cerrar menú">×</button></div>
       <nav class="drawer-nav"><button class="drawer-item active" type="button" data-action="profile">${icon('◉', 'drawer-icon')}<span><strong>Perfil</strong><small>Nombre y WhatsApp</small></span><span aria-hidden="true">›</span></button><button class="drawer-item" type="button" data-action="cart">${icon('🛒', 'drawer-icon')}<span><strong>Carrito</strong><small id="drawer-cart-count">${cartCount(cart)} producto(s)</small></span><span aria-hidden="true">›</span></button>${authenticated ? `<button class="drawer-item logout-item" type="button" data-action="logout">${icon('↪', 'drawer-icon')}<span><strong>Cerrar sesión</strong><small>Salir de tu cuenta</small></span><span aria-hidden="true">›</span></button>` : ''}</nav>
       <a class="support-card" href="https://wa.me/59174342594" target="_blank" rel="noopener noreferrer" aria-label="Abrir soporte por WhatsApp">
-        <span class="support-icon" aria-hidden="true">◔</span><span><strong>¿Necesitas ayuda?</strong><small>Escríbenos por WhatsApp</small></span><span class="support-arrow" aria-hidden="true">↗</span>
+        <span class="support-logo-wrap" aria-hidden="true"><img src="./assets/productos-webp/mascot-waffle.webp" alt="" /></span><span><strong>¿Necesitas ayuda?</strong><small>Escríbenos por WhatsApp</small></span><span class="support-arrow" aria-hidden="true">↗</span>
       </a>
+      <div class="drawer-footer"><span class="drawer-session-icon" aria-hidden="true">${authenticated ? '✓' : '◌'}</span><span><strong>${authenticated ? 'Sesión iniciada' : 'Modo invitado'}</strong><small>${authenticated ? 'Puedes realizar tu compra' : 'Explora el catálogo'}</small></span></div>
     </aside>
   `, 'catalog-screen');
 }
